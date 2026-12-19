@@ -1,0 +1,82 @@
+name: Desktop installers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-latest, platform: mac, arch: arm64 }
+          - { runner: macos-latest, platform: mac, arch: x64 }
+          - { runner: windows-latest, platform: win, arch: x64 }
+          - { runner: ubuntu-24.04, platform: linux, arch: x64 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - run: pnpm install --frozen-lockfile --fetch-timeout=300000
+      - run: pnpm test
+      - name: Build desktop installer
+        run: pnpm desktop:pack --${{ matrix.platform }} --${{ matrix.arch }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docnative-${{ matrix.platform }}-${{ matrix.arch }}
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            release/*.dmg
+            release/*.exe
+            release/*.AppImage
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: docnative-*
+          merge-multiple: true
+          path: installers
+      - name: Verify installer set and prepare draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          tag=v$version
+          cd installers
+          files=("DocNative-$version-mac-arm64.dmg" "DocNative-$version-mac-x64.dmg" "DocNative-$version-win-x64.exe" "DocNative-$version-linux-x86_64.AppImage")
+          if [[ -f "DocNative-$version-linux-x64.AppImage" ]]; then
+            mv "DocNative-$version-linux-x64.AppImage" "DocNative-$version-linux-x86_64.AppImage"
+          fi
+          for file in "${files[@]}"; do test -s "$file"; done
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          if gh release view "$tag" --json isDraft >/dev/null 2>&1; then
+            test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "DocNative $version" --notes-file ../RELEASE.md
+          fi
+          gh release upload "$tag" "${files[@]}" SHA256SUMS.txt --clobber
