@@ -55,6 +55,8 @@ The workspace above shows the rich text editor. Open any screenshot below for a 
 
 ## Search and storage
 
+To try image search, open **Expedition brief** and let OCR finish. Search for `NR-017` to find the survey number printed inside the elevation profile.
+
 - **Text, notes and images.** Filter search results by source. Separate words with spaces to require them in the same result. The desktop app includes English and Simplified Chinese OCR data and works offline from the first launch. For image descriptions, optionally point Settings to an installed local Ollama vision model.
 - **Local data.** Documents, attachments, stars and notes live in IndexedDB in your desktop profile. The browser preview has a separate library per browser profile and origin. Clearing site data also removes that library and its trash.
 - **Backup.** Quit DocNative before copying the entire profile to a safe location. There is no automatic sync, cloud backup or migration from the browser preview.
