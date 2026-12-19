@@ -1,20 +1,21 @@
-## DocNative 0.1.0
+## Every item is a document
 
-A local desktop library for writing, planning and reviewing documents. Open the app and start working offline. No account, server or separate OCR installation is required.
+Top-level items open directly in their editor. Use **+** beside DocNative to start a top-level document, or hover over any document and click **+** to add a child. All five editors are available at every level. Use the chevron to expand or collapse a branch independently of editing.
 
-- Organize rich text, Markdown, spreadsheets, canvases and slides in one tree.
-- Search documents, open notes and text inside images. English and Simplified Chinese OCR run on your computer.
-- Attach notes to selections and jump back to the source. Star documents or recover whole branches from Trash.
-- Switch between English, 简体中文, 繁體中文, 日本語, Français, 한국어, Español and Русский in Settings. English is the default.
+- Drag a row onto a document to nest it, or choose **Move document → Top level** to bring it back.
+- Star, annotate and search parent documents just like their children.
+- The sample library opens with an editable expedition brief and three related documents beneath it.
+
+> **Upgrade note** — DocNative 0.1.1 starts a fresh local library. The 0.1.0 library remains on disk and is not imported.
 
 ## Choose a download
 
 | System | File |
 | --- | --- |
-| macOS · Apple silicon | `DocNative-0.1.0-mac-arm64.dmg` |
-| macOS · Intel | `DocNative-0.1.0-mac-x64.dmg` |
-| Windows · x64 | `DocNative-0.1.0-win-x64.exe` |
-| Linux · x64 | `DocNative-0.1.0-linux-x86_64.AppImage` |
+| macOS · Apple silicon | `DocNative-0.1.1-mac-arm64.dmg` |
+| macOS · Intel | `DocNative-0.1.1-mac-x64.dmg` |
+| Windows · x64 | `DocNative-0.1.1-win-x64.exe` |
+| Linux · x64 | `DocNative-0.1.1-linux-x86_64.AppImage` |
 
 On macOS, drag DocNative into Applications. On Windows, run the installer. On Linux, make the AppImage executable before launching it.
 

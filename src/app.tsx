@@ -1,13 +1,13 @@
 import { t, useLocale } from './i18n';
 import {
-  Check, ChevronRight, FolderInput, FolderTree, HardDrive, LibraryBig, LoaderCircle, MessageSquare, NotebookPen, Plus, Search,
+  Check, ChevronRight, FileSymlink, ListTree, HardDrive, LibraryBig, LoaderCircle, MessageSquare, NotebookPen, Plus, Search,
   ChevronsDownUp, Crosshair, PanelLeftClose, PanelLeftOpen, RotateCcw, Settings2, Star, Trash2, X,
 } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { createNode, db, loadImageSettings, moveNode, restoreBranch, toggleFavorite, trashBranch, updateLibraryIndex, type Placement } from './db';
 import { EditorPane, type EditorPaneHandle, type Jump, type SaveStatus } from './editor-pane';
-import { defaultImageSettings, documentPath, type Annotation, type AnnotationTarget, type DocumentNode, type EditorKind, type NodeKind, typeLabel } from './model';
+import { defaultImageSettings, documentPath, type Annotation, type AnnotationTarget, type DocumentNode, type EditorKind, typeLabel } from './model';
 import { useImageRecognition } from './recognition';
 import { searchLabel, loadSearchParts, recognitionKey, resultLimit, searchLibrary, snippet, type SearchHit, type SearchScope } from './search';
 import { CreateDialog, Dialog, MoveDialog, SettingsDialog } from './ui/dialogs';
@@ -25,12 +25,12 @@ const colorPreference = window.matchMedia('(prefers-color-scheme: dark)');
 const saveLabels = { loading: 'state.open', saved: 'state.saved', saving: 'state.saving', error: 'state.failed' } as const;
 
 function selectedAtStart() {
-  return location.hash.startsWith('#doc/') ? location.hash.slice(5) : readPreference('lastDocument') || 'demo-plan';
+  return location.hash.startsWith('#doc/') ? location.hash.slice(5) : readPreference('tree.lastDocument') || 'demo-plan';
 }
 
 function expandedAtStart(): Set<string> {
-  try { return new Set(JSON.parse(localStorage.getItem('docnative.expanded') ?? '["demo-launch"]')); }
-  catch { return new Set(['demo-launch']); }
+  try { return new Set(JSON.parse(readPreference('tree.expanded') ?? '["demo-plan"]')); }
+  catch { return new Set(['demo-plan']); }
 }
 
 function MarkedText({ text, query }: { text: string; query: string }) {
@@ -91,9 +91,8 @@ export function App() {
   const nextJump = useRef(0);
   const navigation = useRef(0);
   const initialized = useRef(false);
-  const node = byId.get(selected) ?? nodes.find(item => item.kind !== 'folder') ?? nodes[0];
+  const node = byId.get(selected) ?? nodes.find(item => item.parentId === null);
   const currentId = node?.id ?? null;
-  const currentDoc = node && node.kind !== 'folder' ? node as DocumentNode & { kind: EditorKind } : undefined;
   const parents = node ? documentPath(byId, node.id).slice(0, -1) : [];
   const currentNotes = useMemo(() => allNotes.filter(note => note.docId === currentId), [allNotes, currentId]);
   const viewingNotes = view === 'notes' && !query.trim();
@@ -130,7 +129,7 @@ export function App() {
     window.history.replaceState(null, '', '#doc/' + node.id);
   }, [library, byId, node]);
   useEffect(() => {
-    if (currentId) remember('lastDocument', currentId);
+    if (currentId) remember('tree.lastDocument', currentId);
   }, [currentId]);
 
   useEffect(() => {
@@ -143,7 +142,7 @@ export function App() {
     return () => colorPreference.removeEventListener('change', change);
   }, []);
   useEffect(() => {
-    remember('expanded', JSON.stringify([...expanded]));
+    remember('tree.expanded', JSON.stringify([...expanded]));
   }, [expanded]);
   useEffect(() => {
     if (!message) return;
@@ -228,7 +227,6 @@ export function App() {
       setActiveNote(request?.kind === 'annotation' ? request.note.id : undefined);
       if (currentId !== target.id) setNoteCandidates([]);
       setJump(request ? { ...request, key: ++nextJump.current } : undefined);
-      if (target.kind === 'folder') setExpanded(previous => new Set([...previous, target.id]));
       sidebar.closeDrawer();
     } catch (error) {
       if (ticket !== navigation.current) return;
@@ -391,7 +389,7 @@ export function App() {
       setMessage(t('nav.restored', { name: restored.title }));
     } catch (error) { reportError(error); }
   }
-  async function create(kind: NodeKind, title: string) {
+  async function create(kind: EditorKind, title: string) {
     if (modal?.kind !== 'create') return;
     await editor.current?.flush();
     const parent = modal.parent;
@@ -439,7 +437,7 @@ export function App() {
       </label>
       <nav className="primary-nav" aria-label={t('nav.views')}>
         {([
-          ['tree', FolderTree, t('nav.docs')], ['favorites', Star, t('nav.stars')], ['notes', NotebookPen, t('nav.notes')],
+          ['tree', ListTree, t('nav.docs')], ['favorites', Star, t('nav.stars')], ['notes', NotebookPen, t('nav.notes')],
         ] as const).map(([mode, Icon, label]) => <button type="button" key={mode}
           aria-pressed={!query.trim() && view === mode} onClick={() => {
             if (mode === 'notes') setNoteScope('all');
@@ -526,14 +524,14 @@ export function App() {
           {node && <button type="button" className="breadcrumb-current" title={t('shell.rename')} onClick={() => setModal({ kind: 'rename', doc: node })}>{node.title}</button>}
         </nav>
         <div className="document-actions">
-          {currentDoc && <>
+          {node && <>
             <span className="save-state" data-status={status} aria-live="polite">
               {status === 'saved' ? <Check size={14} /> : status === 'saving' ? <LoaderCircle size={14} className="spinning" /> : null}{t(saveLabels[status])}
             </span>
             <div ref={setActionSlot} className="editor-host-actions" />
-            <button className="icon-button star-action" type="button" aria-pressed={Boolean(currentDoc.starredAt)}
-              aria-label={currentDoc.starredAt ? t('nav.unstar') : t('nav.star')} title={currentDoc.starredAt ? t('nav.unstar') : t('nav.star')}
-              onClick={() => void toggleFavorite(currentDoc.id).catch(reportError)}><Star size={17} /></button>
+            <button className="icon-button star-action" type="button" aria-pressed={Boolean(node.starredAt)}
+              aria-label={node.starredAt ? t('nav.unstar') : t('nav.star')} title={node.starredAt ? t('nav.unstar') : t('nav.star')}
+              onClick={() => void toggleFavorite(node.id).catch(reportError)}><Star size={17} /></button>
             <button className="text-button document-note-toggle" type="button" aria-expanded={notesOpen && noteScope === 'current'}
               aria-label={t('nav.current')} title={t('nav.current')} onMouseDown={event => event.preventDefault()} onClick={() => {
                 if (notesOpen && noteScope === 'current') pickView('tree');
@@ -541,22 +539,15 @@ export function App() {
               }}>
               <MessageSquare size={17} />{t('nav.notes')}{openNoteCount > 0 && <small>{openNoteCount}</small>}
             </button>
+            <button className="icon-button" type="button" aria-label={t('nav.move')} title={t('nav.move')}
+              onClick={() => setModal({ kind: 'move', doc: node })}><FileSymlink size={17} /></button>
           </>}
-          {node && <button className="icon-button" type="button" aria-label={t('nav.move')} title={t('nav.move')}
-            onClick={() => setModal({ kind: 'move', doc: node })}><FolderInput size={17} /></button>}
         </div>
       </header>
-      {currentDoc ? <section className={`editor-stage editor-${currentDoc.kind}`} aria-label={typeLabel(currentDoc.kind)}>
-        <EditorPane key={currentDoc.id} ref={editor} doc={currentDoc} notes={currentNotes} notesOpen={showMarkers} actionSlot={actionSlot} colorMode={colorMode}
+      {node ? <section className={`editor-stage editor-${node.kind}`} aria-label={typeLabel(node.kind)}>
+        <EditorPane key={node.id} ref={editor} doc={node} notes={currentNotes} notesOpen={showMarkers} actionSlot={actionSlot} colorMode={colorMode}
           activeNote={showMarkers ? activeNote : undefined} jump={jump} onStatus={setStatus} onError={reportError}
           onCreateNote={createNoteFromEditor} onNoteClick={noteFromEditor} onJumpResult={onJumpResult} />
-      </section> : node ? <section className="folder-view">
-        <TypeIcon kind="folder" size={31} /><h1>{node.title}</h1>
-        <button className="dn-button" type="button" onClick={() => setModal({ kind: 'create', parent: node })}><Plus size={16} />{t('nav.child')}</button>
-        <ul className="folder-children">
-          {nodes.filter(item => item.parentId === node.id).sort((a, b) => a.order - b.order).map(item =>
-            <li key={item.id}><button type="button" className="favorite-link" onClick={() => void open(item)}><TypeIcon kind={item.kind} />{item.title}</button></li>)}
-        </ul>
       </section> : <p className="workspace-state">{library ? t('nav.pick') : t('nav.opening')}</p>}
     </main>
     {message && <div role="status" className="dn-notice">{message}<button className="icon-button" type="button" aria-label={t('files.closenotice')} onClick={() => setMessage('')}><X size={14} /></button></div>}

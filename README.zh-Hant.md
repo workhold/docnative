@@ -15,12 +15,14 @@
 
 | 平台 | 安裝檔 | 安裝方式 |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-arm64.dmg) | 將 DocNative 拖到「應用程式」。 |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-x64.dmg) | 將 DocNative 拖到「應用程式」。 |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-win-x64.exe) | 執行安裝程式。 |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-linux-x86_64.AppImage) | 賦予檔案執行權限後開啟。 |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-arm64.dmg) | 將 DocNative 拖到「應用程式」。 |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-x64.dmg) | 將 DocNative 拖到「應用程式」。 |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-win-x64.exe) | 執行安裝程式。 |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-linux-x86_64.AppImage) | 賦予檔案執行權限後開啟。 |
 
-[v0.1.0](https://github.com/workhold/docnative/releases/tag/v0.1.0) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.0/SHA256SUMS.txt)
+[v0.1.1](https://github.com/workhold/docnative/releases/tag/v0.1.1) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.1/SHA256SUMS.txt)
+
+> 0.1.1 版啟用新的本機文件庫，保留 0.1.0 的舊文件庫，不匯入舊資料。
 
 macOS 版採用臨時簽章，未經 Apple 公證。Windows 安裝檔未簽署。系統可能顯示警告或阻止啟動，安裝前請比對 SHA-256 校驗值。
 
@@ -29,9 +31,9 @@ macOS 版採用臨時簽章，未經 Apple 公證。Windows 安裝檔未簽署�
 ## 快速入門
 
 1. **試試搜尋。** 在範例庫按 `⌘ K` 或 `Ctrl K`，輸入 `North Ridge`，以方向鍵選取結果，再按 Enter 前往。使用 `⌘ F` 或 `Ctrl F` 在文件內尋找及取代。
-2. **整理文件。** 將滑鼠移到文件上，按 **+** 新增子文件。拖到另一列中央即可移入該文件，拖到上、下邊緣可調整順序。可從**資源回收筒**還原整個分支。
+2. **整理文件。** 樹狀清單中的每一項都是可編輯的文件。按左上角的 **+** 新增最上層文件。將滑鼠移到文件上，按 **+** 新增子文件。拖到另一列中央即可移入該文件，拖到上、下邊緣可調整順序。可從**資源回收筒**還原整個分支。
 3. **加入註解。** 選取文字、儲存格或物件後新增註解，按 `⌘ Enter` 或 `Ctrl Enter` 儲存。從側欄的**註解**檢視所有註解，按一下即可回到原處。
-4. **收藏常用文件。** 按下文件頂端的星號。**收藏**僅顯示加上星號的文件，省略上層資料夾。
+4. **收藏常用文件。** 按下文件頂端的星號。**收藏**僅顯示加上星號的文件。
 
 預設介面為英文。在 **Settings → Language（設定 → 介面語言）** 切換語言時，五種編輯器會一併更新，文件和英文範例保留原文。
 

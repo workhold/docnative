@@ -15,12 +15,14 @@
 
 | 環境 | ファイル | インストール方法 |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-arm64.dmg) | DocNative を「アプリケーション」にドラッグします。 |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-x64.dmg) | DocNative を「アプリケーション」にドラッグします。 |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-win-x64.exe) | インストーラーを実行します。 |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-linux-x86_64.AppImage) | 実行権限を付けて起動します。 |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-arm64.dmg) | DocNative を「アプリケーション」にドラッグします。 |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-x64.dmg) | DocNative を「アプリケーション」にドラッグします。 |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-win-x64.exe) | インストーラーを実行します。 |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-linux-x86_64.AppImage) | 実行権限を付けて起動します。 |
 
-[v0.1.0](https://github.com/workhold/docnative/releases/tag/v0.1.0) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.0/SHA256SUMS.txt)
+[v0.1.1](https://github.com/workhold/docnative/releases/tag/v0.1.1) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.1/SHA256SUMS.txt)
+
+> バージョン 0.1.1 は新しいローカルライブラリを使用します。0.1.0 のライブラリは変更されず、データは引き継がれません。
 
 macOS 版はアドホック署名を使用し、Apple の公証は受けていません。Windows 版は未署名です。OS が警告を表示したり起動をブロックしたりする場合があります。インストール前に SHA-256 の値を確認してください。
 
@@ -29,9 +31,9 @@ macOS 版はアドホック署名を使用し、Apple の公証は受けてい�
 ## クイックスタート
 
 1. **場所を検索する。** サンプルで `⌘ K` または `Ctrl K` を押し、`North Ridge` を検索します。矢印キーで候補を選び、Enter で移動します。文書内の検索と置換には `⌘ F` または `Ctrl F` を使います。
-2. **文書を整理する。** 文書にポインターを合わせ、**+** で子文書を作成します。別の行の中央にドロップするとその配下に移動し、上下の端にドロップすると並べ替えられます。削除した階層は**ゴミ箱**からまとめて復元できます。
+2. **文書を整理する。** ツリーの各項目は編集可能な文書です。左上の **+** で最上位の文書を作成します。文書にポインターを合わせ、**+** で子文書を作成します。別の行の中央にドロップするとその配下に移動し、上下の端にドロップすると並べ替えられます。削除した階層は**ゴミ箱**からまとめて復元できます。
 3. **注釈を付ける。** テキスト、セル、オブジェクトを選び、注釈を書いて `⌘ Enter` または `Ctrl Enter` で保存します。サイドバーの**注釈**から項目を選ぶと元の位置に戻れます。
-4. **よく使う文書を登録する。** 文書上部の星をクリックします。**お気に入り**には親フォルダーを含めず、登録した文書だけが表示されます。
+4. **よく使う文書を登録する。** 文書上部の星をクリックします。**お気に入り**には登録した文書だけが表示されます。
 
 初期設定は英語です。**Settings → Language（設定 → 言語）** で 5 種類のエディターを一括で切り替えられます。作成した文書や英語のサンプルはそのまま残ります。
 

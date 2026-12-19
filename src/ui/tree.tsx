@@ -1,12 +1,12 @@
 import { t } from '../i18n';
-import { ChevronDown, ChevronRight, Ellipsis, Folder, FolderInput, FileText, FileCode2, Network, PencilLine, Plus, Presentation, Star, Table2, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Ellipsis, FileSymlink, FileText, FileCode2, Network, PencilLine, Plus, Presentation, Star, Table2, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTreeDrag } from './tree-drag';
 import { type Placement } from '../db';
-import { byTreeOrder, type DocumentNode, type NodeKind } from '../model';
+import { byTreeOrder, type DocumentNode, type EditorKind } from '../model';
 
-const nodeIcons = { folder: Folder, rich: FileText, markdown: FileCode2, sheet: Table2, canvas: Network, slides: Presentation };
-export function TypeIcon({ kind, size = 16 }: { kind: NodeKind; size?: number }) {
+const nodeIcons = { rich: FileText, markdown: FileCode2, sheet: Table2, canvas: Network, slides: Presentation };
+export function TypeIcon({ kind, size = 16 }: { kind: EditorKind; size?: number }) {
   const Icon = nodeIcons[kind];
   return <Icon data-kind={kind} className="type-icon" size={size} aria-hidden="true" />;
 }
@@ -70,9 +70,9 @@ function TreeMenu({ node, position, close, action }: {
       items[(index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
     }}>
     <button role="menuitem" type="button" onClick={() => choose('rename')}><PencilLine size={15} />{t('shell.rename')}<kbd>F2</kbd></button>
-    {node.kind !== 'folder' && <button role="menuitem" type="button" onClick={() => choose('star')}>
-      <Star size={15} />{node.starredAt ? t('nav.unstar') : t('nav.star')}</button>}
-    <button role="menuitem" type="button" onClick={() => choose('move')}><FolderInput size={15} />{t('files.movetodialog')}</button>
+    <button role="menuitem" type="button" onClick={() => choose('star')}>
+      <Star size={15} />{node.starredAt ? t('nav.unstar') : t('nav.star')}</button>
+    <button role="menuitem" type="button" onClick={() => choose('move')}><FileSymlink size={15} />{t('files.movetodialog')}</button>
     <button role="menuitem" className="danger" type="button" onClick={() => choose('trash')}><Trash2 size={15} />{t('nav.trashaction')}</button>
   </div>;
 }

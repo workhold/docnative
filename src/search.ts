@@ -75,7 +75,7 @@ export function searchLibrary(query: string, scope: SearchScope, nodes: Readonly
   if (scope === 'all' || scope === 'text') {
     for (const doc of nodes.values()) {
       if (!matches(normalize(doc.title))) continue;
-      hits.push({ id: doc.id + ':title', doc, kind: 'title', text: doc.title, label: doc.kind === 'folder' ? t('common.folder') : t('home.titlecolumn') });
+      hits.push({ id: doc.id + ':title', doc, kind: 'title', text: doc.title, label: t('home.titlecolumn') });
       if (hits.length > resultLimit) return hits;
     }
   }

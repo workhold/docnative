@@ -15,12 +15,14 @@
 
 | 운영 체제 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-arm64.dmg) | DocNative를 응용 프로그램 폴더로 드래그합니다. |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-x64.dmg) | DocNative를 응용 프로그램 폴더로 드래그합니다. |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-win-x64.exe) | 설치 프로그램을 실행합니다. |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-linux-x86_64.AppImage) | 실행 권한을 부여한 후 파일을 엽니다. |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-arm64.dmg) | DocNative를 응용 프로그램 폴더로 드래그합니다. |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-x64.dmg) | DocNative를 응용 프로그램 폴더로 드래그합니다. |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-win-x64.exe) | 설치 프로그램을 실행합니다. |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-linux-x86_64.AppImage) | 실행 권한을 부여한 후 파일을 엽니다. |
 
-[v0.1.0](https://github.com/workhold/docnative/releases/tag/v0.1.0) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.0/SHA256SUMS.txt)
+[v0.1.1](https://github.com/workhold/docnative/releases/tag/v0.1.1) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.1/SHA256SUMS.txt)
+
+> 0.1.1은 새 로컬 문서함을 사용합니다. 0.1.0 문서함은 그대로 두고 데이터를 가져오지 않습니다.
 
 macOS 버전은 임시 서명을 사용하며 Apple 공증을 받지 않았습니다. Windows 설치 파일은 서명되지 않았습니다. 운영 체제에서 경고를 표시하거나 실행을 차단할 수 있습니다. 설치 전에 SHA-256 체크섬을 확인하세요.
 
@@ -29,9 +31,9 @@ macOS 버전은 임시 서명을 사용하며 Apple 공증을 받지 않았습�
 ## 빠른 시작
 
 1. **장소 찾기.** 예제 문서함에서 `⌘ K` 또는 `Ctrl K`를 눌러 `North Ridge`를 검색합니다. 방향키로 결과를 선택하고 Enter를 누릅니다. 문서 안에서 찾기 및 바꾸기는 `⌘ F` 또는 `Ctrl F`를 사용합니다.
-2. **문서 정리하기.** 문서에 마우스를 올리고 **+** 를 누르면 하위 문서가 생깁니다. 다른 행 가운데로 끌어 놓으면 그 문서 아래로 이동하고 위아래 가장자리에 놓으면 순서가 바뀝니다. 삭제한 문서와 하위 문서는 **휴지통**에서 함께 복원할 수 있습니다.
+2. **문서 정리하기.** 모든 항목은 편집할 수 있는 문서입니다. 왼쪽 위의 **+** 를 누르면 최상위 문서가 생깁니다. 문서에 마우스를 올리고 **+** 를 누르면 하위 문서가 생깁니다. 다른 행 가운데로 끌어 놓으면 그 문서 아래로 이동하고 위아래 가장자리에 놓으면 순서가 바뀝니다. 삭제한 문서와 하위 문서는 **휴지통**에서 함께 복원할 수 있습니다.
 3. **주석 남기기.** 텍스트, 셀, 개체를 선택한 뒤 주석을 작성하고 `⌘ Enter` 또는 `Ctrl Enter`로 저장합니다. 사이드바의 **주석**에서 항목을 누르면 원래 위치로 돌아갑니다.
-4. **즐겨찾기 추가하기.** 문서 상단의 별을 누릅니다. **즐겨찾기**에는 상위 폴더 없이 표시한 문서만 나타납니다.
+4. **즐겨찾기 추가하기.** 문서 상단의 별을 누릅니다. **즐겨찾기**에는 표시한 문서만 나타납니다.
 
 기본 언어는 영어입니다. **Settings → Language(설정 → 언어)** 에서 편집기 다섯 가지의 언어를 한 번에 변경할 수 있습니다. 작성한 문서와 영어 예제의 내용은 그대로 유지됩니다.
 

@@ -1,8 +1,8 @@
 import { t } from './i18n';
 import Dexie, { type EntityTable } from 'dexie';
 import {
-  byTreeOrder, defaultImageSettings, documentPath, typeLabel, type Annotation, type AssetRecord,
-  type ContentRecord, type DocumentNode, type DocumentState, type ImageSettings, type NodeKind, type SearchPart,
+  byTreeOrder, defaultImageSettings, documentPath, editorKinds, typeLabel, type Annotation, type AssetRecord,
+  type ContentRecord, type DocumentNode, type DocumentState, type ImageSettings, type EditorKind, type SearchPart,
 } from './model';
 
 type Preference = { id: 'initialized' | 'richIndexV2'; value: true } | { id: 'images'; value: ImageSettings };
@@ -15,7 +15,7 @@ type LocalDatabase = Dexie & {
   settings: EntityTable<Preference, 'id'>;
 };
 
-export const db = new Dexie('DocNative') as LocalDatabase;
+export const db = new Dexie('DocNativeDocuments') as LocalDatabase;
 db.version(1).stores({
   nodes: 'id, parentId, kind, starredAt', contents: 'id', annotations: 'id, docId, updatedAt',
   assets: 'id, mimeType', settings: 'id', searchIndex: 'id',
@@ -25,14 +25,12 @@ export async function prepareLibrary() {
   await db.transaction('rw', db.nodes, db.settings, async () => {
     if (await db.settings.get('initialized')) return;
     const now = Date.now();
-    const samples: Array<[string, string | null, NodeKind, string]> = [
-      ['demo-launch', null, 'folder', 'Fieldwork'],
-      ['demo-plan', 'demo-launch', 'rich', 'Expedition brief'],
-      ['demo-checklist', 'demo-launch', 'sheet', 'Equipment checklist'],
-      ['demo-setup', 'demo-launch', 'markdown', 'Field guide'],
-      ['demo-flow', 'demo-launch', 'canvas', 'Route map'],
-      ['demo-brief', 'demo-launch', 'slides', 'Trip briefing'],
-      ['demo-archive', null, 'folder', 'Archive'],
+    const samples: Array<[string, string | null, EditorKind, string]> = [
+      ['demo-plan', null, 'rich', 'Expedition brief'],
+      ['demo-checklist', 'demo-plan', 'sheet', 'Equipment checklist'],
+      ['demo-setup', 'demo-plan', 'markdown', 'Field guide'],
+      ['demo-flow', 'demo-plan', 'canvas', 'Route map'],
+      ['demo-brief', null, 'slides', 'Trip briefing'],
     ];
     await db.nodes.bulkAdd(samples.map(([id, parentId, kind, title], order) => ({
       id, parentId, kind, title, order, createdAt: now, updatedAt: now,
@@ -59,7 +57,8 @@ export async function updateLibraryIndex() {
   else throw new Error(t('error.index'));
 }
 
-export async function createNode(parentId: string | null, kind: NodeKind, title: string) {
+export async function createNode(parentId: string | null, kind: EditorKind, title: string) {
+  if (!editorKinds.includes(kind)) throw new Error(t('error.format'));
   return db.transaction('rw', db.nodes, async () => {
     const nodes = await db.nodes.filter(node => !node.trash).toArray();
     if (parentId && !nodes.some(node => node.id === parentId)) throw new Error(t('error.parent'));
@@ -141,7 +140,7 @@ export async function restoreBranch(id: string) {
 export async function toggleFavorite(id: string) {
   await db.transaction('rw', db.nodes, async () => {
     const node = await db.nodes.get(id);
-    if (node && node.kind !== 'folder') await db.nodes.update(id, { starredAt: node.starredAt ? 0 : Date.now() });
+    if (node) await db.nodes.update(id, { starredAt: node.starredAt ? 0 : Date.now() });
   });
 }
 

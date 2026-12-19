@@ -1,8 +1,8 @@
 import { t, useLocale, languageTag, localeNames, setLocale } from '../i18n';
-import { ArrowRight, FolderInput, Settings2, X } from 'lucide-react';
+import { ArrowRight, ArrowUpToLine, Settings2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { db } from '../db';
-import { documentPath, type AssetRecord, type DocumentNode, type ImageSettings, type NodeKind, typeLabel } from '../model';
+import { documentPath, editorKinds, type AssetRecord, type DocumentNode, type ImageSettings, type EditorKind, typeLabel } from '../model';
 import { modelEndpoint } from '../recognition';
 import { TypeIcon } from './tree';
 
@@ -29,9 +29,9 @@ export function Dialog({ title, close, children }: { title: string; close(): voi
 export function CreateDialog({ parent, close, create }: {
   parent?: DocumentNode;
   close(): void;
-  create(kind: NodeKind, title: string): Promise<void>;
+  create(kind: EditorKind, title: string): Promise<void>;
 }) {
-  const [kind, setKind] = useState<NodeKind>('rich');
+  const [kind, setKind] = useState<EditorKind>('rich');
   const nameInput = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
@@ -47,7 +47,7 @@ export function CreateDialog({ parent, close, create }: {
     {parent && <p className="dialog-location"><TypeIcon kind={parent.kind} />{t('nav.under', { name: parent.title })}</p>}
     <form onSubmit={submit}>
       <div className="type-options" aria-label={t('common.type')}>
-        {(['rich', 'markdown', 'sheet', 'canvas', 'slides', 'folder'] as const).map(item =>
+        {editorKinds.map(item =>
           <button type="button" key={item} aria-pressed={kind === item} onClick={() => {
             setKind(item);
             nameInput.current?.focus();
@@ -75,7 +75,7 @@ export function MoveDialog({ doc, nodes, close, move }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const destinations = useMemo(() => [
-    { id: '', label: t('nav.local'), kind: 'folder' as const },
+    { id: '', label: t('move.top'), kind: null },
     ...Array.from(nodes.values()).flatMap(item => {
       const path = documentPath(nodes, item.id);
       if (path.some(node => node.id === doc.id)) return [];
@@ -98,7 +98,7 @@ export function MoveDialog({ doc, nodes, close, move }: {
     catch (error) { setError(errorMessage(error)); setBusy(false); }
   }
   return <Dialog title={t('nav.move')} close={close}>
-    <p className="dialog-location"><FolderInput size={16} />{doc.title}</p>
+    <p className="dialog-location"><TypeIcon kind={doc.kind} />{doc.title}</p>
     <form onSubmit={submit}>
       <label className="dn-field">{t('files.moveto')}<input type="search" role="combobox" data-initial-focus placeholder={t('move.query')} value={query}
           aria-controls="move-options" aria-expanded="true" aria-activedescendant={index >= 0 ? 'move-' + index : undefined}
@@ -119,7 +119,7 @@ export function MoveDialog({ doc, nodes, close, move }: {
         {options.map((item, i) => <button type="button" role="option" tabIndex={-1} key={item.id}
           id={'move-' + i} aria-selected={index === i} onMouseDown={event => event.preventDefault()}
           onClick={() => setChoice(item.id)}>
-          <TypeIcon kind={item.kind} /><span>{item.label}</span>
+          {item.kind ? <TypeIcon kind={item.kind} /> : <ArrowUpToLine size={16} />}<span>{item.label}</span>
           {item.id === (doc.parentId ?? '') && <small>{t('move.current')}</small>}
         </button>)}
       </div>

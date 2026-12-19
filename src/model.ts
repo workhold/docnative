@@ -9,18 +9,18 @@ import type { CommentAnchor as SlideAnchor } from '@smartdoca/slides';
 export type RichAnnotationPart = RichAnchor | { kind: 'block'; blockId: string; quote: string };
 export type RichAnnotationAnchor = RichAnchor | { parts: RichAnnotationPart[] };
 
-export type EditorKind = 'rich' | 'markdown' | 'sheet' | 'canvas' | 'slides';
-export type NodeKind = EditorKind | 'folder';
+export const editorKinds = ['rich', 'markdown', 'sheet', 'canvas', 'slides'] as const;
+export type EditorKind = typeof editorKinds[number];
 
-export const typeLabel = (kind: NodeKind) => ({
-  folder: t('common.folder'), rich: t('common.rich'), markdown: 'Markdown', sheet: t('common.sheet'), canvas: t('common.canvas'), slides: t('common.slides'),
+export const typeLabel = (kind: EditorKind) => ({
+  rich: t('common.rich'), markdown: 'Markdown', sheet: t('common.sheet'), canvas: t('common.canvas'), slides: t('common.slides'),
 })[kind];
 
 export interface DocumentNode {
   id: string;
   parentId: string | null;
   order: number;
-  kind: NodeKind;
+  kind: EditorKind;
   title: string;
   createdAt: number;
   updatedAt: number;

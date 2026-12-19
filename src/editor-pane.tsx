@@ -28,7 +28,7 @@ export interface EditorPaneHandle {
 
 interface Props {
   ref: Ref<EditorPaneHandle>;
-  doc: DocumentNode & { kind: EditorKind };
+  doc: DocumentNode;
   notes: Annotation[];
   notesOpen: boolean;
   actionSlot: HTMLElement | null;

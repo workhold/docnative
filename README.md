@@ -20,21 +20,23 @@ Keep a field guide, a gear list and a presentation together. Search for a place 
 
 | Platform | Installer | How to install |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-arm64.dmg) | Drag DocNative to Applications. |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-x64.dmg) | Drag DocNative to Applications. |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-win-x64.exe) | Run the installer. |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-linux-x86_64.AppImage) | Make the file executable and launch it. |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-arm64.dmg) | Drag DocNative to Applications. |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-x64.dmg) | Drag DocNative to Applications. |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-win-x64.exe) | Run the installer. |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-linux-x86_64.AppImage) | Make the file executable and launch it. |
 
-[Release notes](https://github.com/workhold/docnative/releases/tag/v0.1.0) · [SHA-256 checksums](https://github.com/workhold/docnative/releases/download/v0.1.0/SHA256SUMS.txt)
+[Release notes](https://github.com/workhold/docnative/releases/tag/v0.1.1) · [SHA-256 checksums](https://github.com/workhold/docnative/releases/download/v0.1.1/SHA256SUMS.txt)
+
+> Version 0.1.1 starts a new local library. It leaves the 0.1.0 library untouched and does not import it.
 
 The macOS builds use ad hoc signatures and have no Apple notarization. The Windows installer is unsigned. Your OS may show a warning or block launch. Check the download against the published checksum before installing.
 
 ## Quick start
 
 1. **Find a place.** Open the sample library and press `⌘ K` or `Ctrl K`. Search for `North Ridge`, choose a result with the arrow keys and press Enter.
-2. **Build a tree.** Hover over a document and click **+** to create a child. Drop a row in the middle of another row to nest it, or on an edge to reorder it. Restore deleted branches from **Trash**.
+2. **Build a tree.** Every item in the tree is an editable document. Use the **+** beside DocNative to create a top-level document. Hover over a document and click **+** to create a child. Drop a row in the middle of another row to nest it, or on an edge to reorder it. Restore deleted branches from **Trash**.
 3. **Leave a note.** Select text, a cell or an object and add a note. Open **Notes** in the sidebar to see the whole library. Click a note to return to its source.
-4. **Keep a shortlist.** Star a document to put it in **Starred**. Only starred documents appear there, without their parent folders.
+4. **Keep a shortlist.** Star a document to put it in **Starred**. Only starred documents appear there.
 
 The interface starts in English. Choose **Settings → Language** to switch all five editors. Your documents and the English sample content keep their original language.
 

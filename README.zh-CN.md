@@ -15,12 +15,14 @@
 
 | 平台 | 安装包 | 安装方法 |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-arm64.dmg) | 将 DocNative 拖到“应用程序”。 |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-x64.dmg) | 将 DocNative 拖到“应用程序”。 |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-win-x64.exe) | 运行安装程序。 |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-linux-x86_64.AppImage) | 为文件添加可执行权限后打开。 |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-arm64.dmg) | 将 DocNative 拖到“应用程序”。 |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-x64.dmg) | 将 DocNative 拖到“应用程序”。 |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-win-x64.exe) | 运行安装程序。 |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-linux-x86_64.AppImage) | 为文件添加可执行权限后打开。 |
 
-[v0.1.0](https://github.com/workhold/docnative/releases/tag/v0.1.0) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.0/SHA256SUMS.txt)
+[v0.1.1](https://github.com/workhold/docnative/releases/tag/v0.1.1) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.1/SHA256SUMS.txt)
+
+> 0.1.1 版启用新的本地文档库，保留 0.1.0 的旧库，不导入旧数据。
 
 macOS 版使用临时签名，未经 Apple 公证。Windows 安装包未签名。系统可能会警告或阻止启动，请在安装前比对 SHA-256 校验值。
 
@@ -29,9 +31,9 @@ macOS 版使用临时签名，未经 Apple 公证。Windows 安装包未签名�
 ## 快速上手
 
 1. **试试搜索。** 在示例库中按 `⌘ K` 或 `Ctrl K`，输入 `North Ridge`，用方向键选中结果，按回车跳转。文档内查找和替换用 `⌘ F` 或 `Ctrl F`。
-2. **组织文档。** 悬停在文档上，点击 **+** 新建子文档。拖到另一行中间可放入该文档，拖到上、下边缘可排序。误删后可在**回收站**恢复整个分支。
+2. **组织文档。** 树上的每一项都是可编辑的文档。点左上角的 **+** 新建顶级文档。悬停在文档上，点击 **+** 新建子文档。拖到另一行中间可放入该文档，拖到上、下边缘可排序。误删后可在**回收站**恢复整个分支。
 3. **留下批注。** 选中文字、单元格或对象后添加批注，按 `⌘ Enter` 或 `Ctrl Enter` 保存。在左侧**批注**查看全库批注，点卡片可回到原位置。
-4. **收藏常用文档。** 点击文档顶部的星标。**收藏**只展示收藏的文档，隐藏上层目录。
+4. **收藏常用文档。** 点击文档顶部的星标。**收藏**只展示收藏的文档。
 
 默认界面为英文。在 **Settings → Language（设置 → 界面语言）** 中切换，五种编辑器会一起更新。你写的内容和英文示例会保留原文。
 

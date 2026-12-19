@@ -15,12 +15,14 @@ Regroupez dans une même arborescence le plan d’une expédition, la liste du m
 
 | Système | Fichier | Installation |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-arm64.dmg) | Faites glisser DocNative dans Applications. |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-x64.dmg) | Faites glisser DocNative dans Applications. |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-win-x64.exe) | Lancez le programme d’installation. |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-linux-x86_64.AppImage) | Rendez le fichier exécutable, puis ouvrez-le. |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-arm64.dmg) | Faites glisser DocNative dans Applications. |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-x64.dmg) | Faites glisser DocNative dans Applications. |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-win-x64.exe) | Lancez le programme d’installation. |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-linux-x86_64.AppImage) | Rendez le fichier exécutable, puis ouvrez-le. |
 
-[v0.1.0](https://github.com/workhold/docnative/releases/tag/v0.1.0) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.0/SHA256SUMS.txt)
+[v0.1.1](https://github.com/workhold/docnative/releases/tag/v0.1.1) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.1/SHA256SUMS.txt)
+
+> La version 0.1.1 crée une nouvelle bibliothèque locale. Celle de la version 0.1.0 reste intacte et son contenu n’est pas importé.
 
 Les versions macOS portent une signature ad hoc et ne sont pas notariées par Apple. Le programme d’installation Windows est sans signature. Le système peut afficher un avertissement ou bloquer le lancement. Vérifiez la somme SHA-256 avant l’installation.
 
@@ -29,9 +31,9 @@ Les versions macOS portent une signature ad hoc et ne sont pas notariées par Ap
 ## Prise en main
 
 1. **Retrouvez un lieu.** Dans la bibliothèque d’exemple, appuyez sur `⌘ K` ou `Ctrl K` et cherchez `North Ridge`. Sélectionnez un résultat avec les flèches et validez avec Entrée. Utilisez `⌘ F` ou `Ctrl F` pour rechercher et remplacer dans le document.
-2. **Classez vos documents.** Survolez un document et cliquez sur **+** pour créer un sous-document. Déposez-le au centre d’une autre ligne pour l’y ranger ou sur un bord pour le déplacer dans la liste. La **Corbeille** permet de restaurer une branche entière.
+2. **Classez vos documents.** Chaque élément de l’arborescence est un document modifiable. Cliquez sur **+** à côté de DocNative pour créer un document au premier niveau. Survolez un document et cliquez sur **+** pour créer un sous-document. Déposez-le au centre d’une autre ligne pour l’y ranger ou sur un bord pour le déplacer dans la liste. La **Corbeille** permet de restaurer une branche entière.
 3. **Annotez un passage.** Sélectionnez du texte, une cellule ou un objet, puis ajoutez une note. Enregistrez avec `⌘ Entrée` ou `Ctrl Entrée`. Ouvrez **Notes** dans la barre latérale et cliquez sur une note pour revenir à sa source.
-4. **Gardez vos documents à portée de main.** Cliquez sur l’étoile en haut du document. Les **Favoris** affichent uniquement les documents marqués, sans les dossiers parents.
+4. **Gardez vos documents à portée de main.** Cliquez sur l’étoile en haut du document. Les **Favoris** affichent uniquement les documents marqués.
 
 L’anglais est la langue par défaut. Choisissez **Settings → Language (Paramètres → Langue)** pour changer la langue des cinq éditeurs. Vos documents et les exemples en anglais conservent leur texte d’origine.
 

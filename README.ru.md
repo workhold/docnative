@@ -15,12 +15,14 @@
 
 | Система | Файл | Установка |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-arm64.dmg) | Перетащите DocNative в папку «Программы». |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-mac-x64.dmg) | Перетащите DocNative в папку «Программы». |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-win-x64.exe) | Запустите установщик. |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.0/DocNative-0.1.0-linux-x86_64.AppImage) | Разрешите выполнение файла и запустите его. |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-arm64.dmg) | Перетащите DocNative в папку «Программы». |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-x64.dmg) | Перетащите DocNative в папку «Программы». |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-win-x64.exe) | Запустите установщик. |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-linux-x86_64.AppImage) | Разрешите выполнение файла и запустите его. |
 
-[v0.1.0](https://github.com/workhold/docnative/releases/tag/v0.1.0) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.0/SHA256SUMS.txt)
+[v0.1.1](https://github.com/workhold/docnative/releases/tag/v0.1.1) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.1/SHA256SUMS.txt)
+
+> Версия 0.1.1 создаёт новую локальную библиотеку. Библиотека версии 0.1.0 остаётся без изменений, её содержимое не импортируется.
 
 В сборках для macOS используется локальная подпись ad hoc. Они не прошли нотариальную проверку Apple. Установщик для Windows не подписан. Система может показать предупреждение или заблокировать запуск. Перед установкой сверьте контрольную сумму SHA-256.
 
@@ -29,9 +31,9 @@
 ## Быстрый старт
 
 1. **Найдите место.** В демонстрационной библиотеке нажмите `⌘ K` или `Ctrl K` и введите `North Ridge`. Выберите результат стрелками и нажмите Enter. Для поиска и замены в документе используйте `⌘ F` или `Ctrl F`.
-2. **Упорядочите документы.** Наведите указатель на документ и нажмите **+**, чтобы создать вложенный документ. Перетащите его в середину другой строки для вложения или на край для изменения порядка. Удалённую ветку можно целиком восстановить из корзины.
+2. **Упорядочите документы.** Каждый элемент дерева можно редактировать как документ. Нажмите **+** рядом с DocNative, чтобы создать документ верхнего уровня. Наведите указатель на документ и нажмите **+**, чтобы создать вложенный документ. Перетащите его в середину другой строки для вложения или на край для изменения порядка. Удалённую ветку можно целиком восстановить из корзины.
 3. **Оставьте заметку.** Выделите текст, ячейку или объект, добавьте заметку и сохраните её с помощью `⌘ Enter` или `Ctrl Enter`. Откройте раздел **Заметки** на боковой панели и нажмите на заметку, чтобы вернуться к исходному фрагменту.
-4. **Сохраните важное.** Нажмите звёздочку в верхней части документа. В разделе **Избранное** появятся только отмеченные документы без родительских папок.
+4. **Сохраните важное.** Нажмите звёздочку в верхней части документа. В разделе **Избранное** появятся только отмеченные документы.
 
 По умолчанию интерфейс на английском языке. Выберите **Settings → Language (Настройки → Язык)**, чтобы сменить язык всех пяти редакторов. Текст ваших документов и англоязычных примеров останется прежним.
 
