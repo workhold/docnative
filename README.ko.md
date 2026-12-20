@@ -15,12 +15,12 @@
 
 | 운영 체제 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-arm64.dmg) | DocNative를 응용 프로그램 폴더로 드래그합니다. |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-x64.dmg) | DocNative를 응용 프로그램 폴더로 드래그합니다. |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-win-x64.exe) | 설치 프로그램을 실행합니다. |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-linux-x86_64.AppImage) | 실행 권한을 부여한 후 파일을 엽니다. |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-arm64.dmg) | DocNative를 응용 프로그램 폴더로 드래그합니다. |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-x64.dmg) | DocNative를 응용 프로그램 폴더로 드래그합니다. |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-win-x64.exe) | 설치 프로그램을 실행합니다. |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-linux-x86_64.AppImage) | 실행 권한을 부여한 후 파일을 엽니다. |
 
-[v0.1.1](https://github.com/workhold/docnative/releases/tag/v0.1.1) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.1/SHA256SUMS.txt)
+[v0.1.2](https://github.com/workhold/docnative/releases/tag/v0.1.2) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.2/SHA256SUMS.txt)
 
 > 0.1.1은 새 로컬 문서함을 사용합니다. 0.1.0 문서함은 그대로 두고 데이터를 가져오지 않습니다.
 

@@ -86,7 +86,6 @@
   "nav.collapse": "Contraer todo",
   "nav.confirm": "¿Mover «{name}» y su contenido a la papelera? Al restaurarlo se conservan las notas y los favoritos.",
   "nav.create": "Crea tu primer documento",
-  "nav.current": "Notas del documento",
   "nav.docs": "Docs",
   "nav.empty": "Pulsa la estrella del documento para añadirlo aquí.",
   "nav.expand": "Expandir {name}",

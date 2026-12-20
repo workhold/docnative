@@ -15,12 +15,12 @@ Regroupez dans une même arborescence le plan d’une expédition, la liste du m
 
 | Système | Fichier | Installation |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-arm64.dmg) | Faites glisser DocNative dans Applications. |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-mac-x64.dmg) | Faites glisser DocNative dans Applications. |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-win-x64.exe) | Lancez le programme d’installation. |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.1/DocNative-0.1.1-linux-x86_64.AppImage) | Rendez le fichier exécutable, puis ouvrez-le. |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-arm64.dmg) | Faites glisser DocNative dans Applications. |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-x64.dmg) | Faites glisser DocNative dans Applications. |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-win-x64.exe) | Lancez le programme d’installation. |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-linux-x86_64.AppImage) | Rendez le fichier exécutable, puis ouvrez-le. |
 
-[v0.1.1](https://github.com/workhold/docnative/releases/tag/v0.1.1) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.1/SHA256SUMS.txt)
+[v0.1.2](https://github.com/workhold/docnative/releases/tag/v0.1.2) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.2/SHA256SUMS.txt)
 
 > La version 0.1.1 crée une nouvelle bibliothèque locale. Celle de la version 0.1.0 reste intacte et son contenu n’est pas importé.
 

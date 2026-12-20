@@ -86,7 +86,6 @@
   "nav.collapse": "すべて折りたたむ",
   "nav.confirm": "「{name}」とその中身をゴミ箱に移動しますか？復元時に注釈とお気に入りも戻ります。",
   "nav.create": "最初の文書を作成",
-  "nav.current": "この文書の注釈",
   "nav.docs": "文書",
   "nav.empty": "文書右上の星でお気に入りに追加できます。",
   "nav.expand": "{name} を展開",

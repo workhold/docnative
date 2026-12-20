@@ -1,7 +1,7 @@
 import { t, useLocale } from './i18n';
 import {
-  Check, ChevronRight, FileSymlink, ListTree, HardDrive, LibraryBig, LoaderCircle, MessageSquare, NotebookPen, Plus, Search,
-  ChevronsDownUp, Crosshair, PanelLeftClose, PanelLeftOpen, RotateCcw, Settings2, Star, Trash2, X,
+  Check, ChevronRight, FileSymlink, ListTree, HardDrive, LibraryBig, LoaderCircle, NotebookPen, Plus, Search,
+  ChevronsDownUp, Crosshair, PanelLeftClose, PanelLeftOpen, RotateCcw, Settings, Star, Trash2, X,
 } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
@@ -98,7 +98,6 @@ export function App() {
   const viewingNotes = view === 'notes' && !query.trim();
   const notesOpen = viewingNotes && sidebar.visible;
   const showMarkers = notesOpen || (viewingNotes && sidebar.narrow && Boolean(activeNote));
-  const openNoteCount = currentNotes.filter(note => !note.resolvedAt).length;
   const hasDraftText = Boolean(draft?.body.trim());
   const favorites = useMemo(() => nodes.filter(node => node.starredAt).sort((a, b) => b.starredAt - a.starredAt), [nodes]);
   const searchTerm = useDeferredValue(query.trim());
@@ -507,7 +506,8 @@ export function App() {
       <footer className="sidebar-footer"><span><HardDrive size={15} />{t('nav.local')}</span>
         <button className="icon-button" type="button" aria-label={t('nav.trash')} title={t('nav.trash')} aria-pressed={view === 'trash' && !query}
           onClick={() => pickView('trash')}><Trash2 size={15} /></button>
-        <button className="icon-button" type="button" aria-label={t('common.settings')} title={t('common.settings')} onClick={() => setModal({ kind: 'settings' })}><Settings2 size={16} /></button>
+        <button className="icon-button" type="button" aria-label={t('common.settings')} title={t('common.settings')}
+          aria-haspopup="dialog" onClick={() => setModal({ kind: 'settings' })}><Settings size={17} /></button>
       </footer>
       <SidebarResize />
     </aside>
@@ -532,13 +532,6 @@ export function App() {
             <button className="icon-button star-action" type="button" aria-pressed={Boolean(node.starredAt)}
               aria-label={node.starredAt ? t('nav.unstar') : t('nav.star')} title={node.starredAt ? t('nav.unstar') : t('nav.star')}
               onClick={() => void toggleFavorite(node.id).catch(reportError)}><Star size={17} /></button>
-            <button className="text-button document-note-toggle" type="button" aria-expanded={notesOpen && noteScope === 'current'}
-              aria-label={t('nav.current')} title={t('nav.current')} onMouseDown={event => event.preventDefault()} onClick={() => {
-                if (notesOpen && noteScope === 'current') pickView('tree');
-                else { setNoteScope('current'); pickView('notes'); }
-              }}>
-              <MessageSquare size={17} />{t('nav.notes')}{openNoteCount > 0 && <small>{openNoteCount}</small>}
-            </button>
             <button className="icon-button" type="button" aria-label={t('nav.move')} title={t('nav.move')}
               onClick={() => setModal({ kind: 'move', doc: node })}><FileSymlink size={17} /></button>
           </>}

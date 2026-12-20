@@ -86,7 +86,6 @@
   "nav.collapse": "Collapse all",
   "nav.confirm": "Move “{name}” and everything inside it to the trash? Notes and stars are kept when you restore it.",
   "nav.create": "Create your first document",
-  "nav.current": "Notes on this document",
   "nav.docs": "Docs",
   "nav.empty": "Click the star at the top of a document to keep it here.",
   "nav.expand": "Expand {name}",

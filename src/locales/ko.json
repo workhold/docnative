@@ -86,7 +86,6 @@
   "nav.collapse": "모두 접기",
   "nav.confirm": "‘{name}’ 및 하위 항목을 휴지통으로 옮길까요? 복원하면 주석과 즐겨찾기도 유지됩니다.",
   "nav.create": "첫 문서 만들기",
-  "nav.current": "현재 문서 주석",
   "nav.docs": "문서",
   "nav.empty": "문서 위의 별을 눌러 즐겨찾기에 추가하세요.",
   "nav.expand": "{name} 펼치기",

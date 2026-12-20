@@ -86,7 +86,6 @@
   "nav.collapse": "全部收合",
   "nav.confirm": "將「{name}」及所有內容移至資源回收筒？還原時會保留註解與收藏。",
   "nav.create": "建立第一份文件",
-  "nav.current": "目前文件的註解",
   "nav.docs": "文件",
   "nav.empty": "按文件右上角的星號即可收藏",
   "nav.expand": "展開{name}",

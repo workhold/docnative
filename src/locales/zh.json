@@ -86,7 +86,6 @@
   "nav.collapse": "全部折叠",
   "nav.confirm": "将「{name}」及其下所有内容移入回收站？恢复时将保留批注和收藏。",
   "nav.create": "新建第一篇文档",
-  "nav.current": "当前文档批注",
   "nav.docs": "文档",
   "nav.empty": "点击文档右上角的星标即可收藏",
   "nav.expand": "展开{name}",

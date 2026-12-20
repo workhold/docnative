@@ -86,7 +86,6 @@
   "nav.collapse": "Tout réduire",
   "nav.confirm": "Mettre « {name} » et son contenu à la corbeille ? La restauration conserve les notes et favoris.",
   "nav.create": "Créer un premier document",
-  "nav.current": "Notes du document",
   "nav.docs": "Docs",
   "nav.empty": "Cliquez sur l’étoile en haut d’un document pour l’ajouter ici.",
   "nav.expand": "Développer {name}",

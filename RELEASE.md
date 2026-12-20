@@ -1,21 +1,18 @@
-## Every item is a document
+## A simpler document toolbar
 
-Top-level items open directly in their editor. Use **+** beside DocNative to start a top-level document, or hover over any document and click **+** to add a child. All five editors are available at every level. Use the chevron to expand or collapse a branch independently of editing.
+- The document header now has more space for the title. Open **Notes** in the left sidebar to see notes across the library or filter them to the current document.
+- A gear at the bottom of the sidebar opens **Settings** for language, OCR and local vision models.
 
-- Drag a row onto a document to nest it, or choose **Move document → Top level** to bring it back.
-- Star, annotate and search parent documents just like their children.
-- The sample library opens with an editable expedition brief and three related documents beneath it.
-
-> **Upgrade note** — DocNative 0.1.1 starts a fresh local library. The 0.1.0 library remains on disk and is not imported.
+This update uses the same local library as DocNative 0.1.1. Existing documents, attachments, notes and stars stay in place.
 
 ## Choose a download
 
 | System | File |
 | --- | --- |
-| macOS · Apple silicon | `DocNative-0.1.1-mac-arm64.dmg` |
-| macOS · Intel | `DocNative-0.1.1-mac-x64.dmg` |
-| Windows · x64 | `DocNative-0.1.1-win-x64.exe` |
-| Linux · x64 | `DocNative-0.1.1-linux-x86_64.AppImage` |
+| macOS · Apple silicon | `DocNative-0.1.2-mac-arm64.dmg` |
+| macOS · Intel | `DocNative-0.1.2-mac-x64.dmg` |
+| Windows · x64 | `DocNative-0.1.2-win-x64.exe` |
+| Linux · x64 | `DocNative-0.1.2-linux-x86_64.AppImage` |
 
 On macOS, drag DocNative into Applications. On Windows, run the installer. On Linux, make the AppImage executable before launching it.
 
