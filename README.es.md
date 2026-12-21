@@ -15,12 +15,12 @@ Organiza el plan de una expedición, el inventario y la presentación en un mism
 
 | Sistema | Archivo | Instalación |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-arm64.dmg) | Arrastra DocNative a Aplicaciones. |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-x64.dmg) | Arrastra DocNative a Aplicaciones. |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-win-x64.exe) | Ejecuta el instalador. |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-linux-x86_64.AppImage) | Dale permiso de ejecución al archivo y ábrelo. |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-arm64.dmg) | Arrastra DocNative a Aplicaciones. |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-x64.dmg) | Arrastra DocNative a Aplicaciones. |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-win-x64.exe) | Ejecuta el instalador. |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-linux-x86_64.AppImage) | Dale permiso de ejecución al archivo y ábrelo. |
 
-[v0.1.2](https://github.com/workhold/docnative/releases/tag/v0.1.2) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.2/SHA256SUMS.txt)
+[v0.1.3](https://github.com/workhold/docnative/releases/tag/v0.1.3) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.3/SHA256SUMS.txt)
 
 > La versión 0.1.1 crea una biblioteca local nueva. La biblioteca de la versión 0.1.0 se conserva y sus datos no se importan.
 
@@ -58,7 +58,11 @@ Abre **Expedition brief**. Una vez que termine el reconocimiento, busca `NR-017`
 
 Filtra por texto, imágenes o notas. Las palabras separadas por espacios deben aparecer en un mismo resultado. La aplicación incluye datos de OCR en inglés y chino simplificado para reconocer texto sin conexión desde el primer uso. También puedes configurar un modelo de visión de Ollama instalado en tu equipo para generar descripciones que se puedan buscar.
 
-Los documentos, adjuntos, favoritos y notas se guardan en IndexedDB en el perfil local de la aplicación. La versión web usa una biblioteca independiente por perfil del navegador y origen. Al borrar los datos del sitio también se eliminan esa biblioteca y su papelera. No hay sincronización automática, copias en la nube ni migración automática desde el navegador. Para hacer una copia de seguridad, cierra la aplicación y copia la carpeta completa que se indica a continuación.
+**Visión remota (opcional).** El OCR local es la opción predeterminada. En los ajustes, elige un modelo remoto solo o junto con el OCR local. Selecciona una API compatible con OpenAI u Ollama e introduce el modelo, la URL y la clave de API si se requiere. La prueba envía solo una imagen generada. Al confirmar y guardar, las imágenes de documentos existentes y nuevos se enviarán al servicio elegido, lo que puede generar cargos. Las claves remotas requieren HTTPS. La versión web necesita que el servicio permita CORS y solo guarda la clave en memoria.
+
+**Copias en la nube.** Pulsa la nube junto a **Descargar**. Elige una carpeta sincronizada y comprueba la subida en la aplicación del servicio. Para subir directamente a Nutstore, 123 Cloud Drive, Koofr u otro servicio WebDAV, introduce la URL HTTPS de una carpeta existente, la cuenta y la contraseña de aplicación. Elige el árbol completo o algunas ramas. Pulsa la nube para crear una copia al instante o la flecha para programarla cada hora, día o semana. La aplicación ejecuta las tareas mientras está abierta y al volver a abrirla recupera las pendientes con una sola copia. Cada archivo se guarda por separado sin cifrar y se restaura con **Cargar copia**.
+
+Los documentos, adjuntos, favoritos y notas se guardan en IndexedDB en el perfil local de la aplicación. La versión web usa una biblioteca independiente por perfil del navegador y origen. Al borrar los datos del sitio también se eliminan esa biblioteca y su papelera. Para hacer una copia de seguridad, cierra la aplicación y copia la carpeta completa que se indica a continuación.
 
 | Sistema | DocNative |
 | --- | --- |

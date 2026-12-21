@@ -13,7 +13,7 @@ const server = await createServer({
 const library = await server.ssrLoadModule('/src/db.ts');
 const { db, createNode, initializeContent, moveNode, restoreBranch, trashBranch } = library;
 const { byTreeOrder, editorKinds } = await server.ssrLoadModule('/src/model.ts');
-const { loadSearchParts, searchLibrary } = await server.ssrLoadModule('/src/search.ts');
+const { groupSearchHits, loadSearchParts, searchLibrary } = await server.ssrLoadModule('/src/search.ts');
 beforeEach(async () => {
   for (const table of db.tables) await table.clear();
 });
@@ -26,6 +26,32 @@ async function visibleNodes() {
   const nodes = await db.nodes.filter(node => !node.trash).toArray();
   return new Map(nodes.map(node => [node.id, node]));
 }
+
+test('搜索每篇默认显示三条，只展开指定文档，省略的结果不参与键盘导航', () => {
+  const makeHits = (id, count) => Array.from({ length: count }, (_, i) => ({ doc: { id }, id: id + i }));
+  const hits = [...makeHits('a', 5), ...makeHits('b', 4), ...makeHits('c', 3)];
+  const collapsed = groupSearchHits(hits);
+  assert.deepEqual(collapsed.groups.map(g => [g.total, g.items.length, g.start]), [[5, 3, 0], [4, 3, 3], [3, 3, 6]]);
+  assert.equal(collapsed.results[3].id, 'b0');
+  const expanded = groupSearchHits(hits, new Set(['a']));
+  assert.deepEqual(expanded.groups.map(g => g.items.length), [5, 3, 3]);
+  assert.equal(expanded.results[3].id, 'a3');
+  assert.equal(expanded.groups[1].start, 5);
+});
+
+test('同名文档按 ID 分组，键盘顺序与组内命中顺序一致', () => {
+  const a = { id: 'a', title: 'Pine Lake' };
+  const b = { id: 'b', title: 'Pine Lake' };
+  const title = { doc: a, kind: 'title' };
+  const note = { doc: b, kind: 'note' };
+  const image = { doc: a, kind: 'ocr' };
+  const { groups, results } = groupSearchHits([title, note, image]);
+  assert.deepEqual(groups.map(group => group.items), [[title, image], [note]]);
+  assert.deepEqual(results, [title, image, note]);
+  for (const { start, items } of groups) {
+    assert.deepEqual(results.slice(start, start + items.length), items);
+  }
+});
 
 test('Every editor can be a top-level document and a parent, with its own content and star', async () => {
   assert.deepEqual(editorKinds, ['rich', 'markdown', 'sheet', 'canvas', 'slides']);
@@ -153,4 +179,155 @@ test('索引升级能读取 Mermaid，保留文档版本、编辑时间及代码
     runtime.destroy();
     ydoc.destroy();
   }
+});
+
+const { createBackup, restoreBackup } = await server.ssrLoadModule('/src/backup.ts');
+const { assetIdFor } = await server.ssrLoadModule('/src/assets.ts');
+
+test('Subtree backups deduplicate overlapping selections and restore independent copies under a destination', async () => {
+  const parent = await createNode(null, 'rich', 'Parent');
+  const first = await createNode(parent.id, 'markdown', 'First');
+  const child = await createNode(first.id, 'sheet', 'Child');
+  const leaf = await createNode(child.id, 'canvas', 'Leaf');
+  const second = await createNode(null, 'slides', 'Second');
+  await trashBranch((await createNode(child.id, 'rich', 'Deleted')).id);
+  await library.toggleFavorite(leaf.id);
+  const blob = new Blob(['attachment'], { type: 'text/plain' });
+  const id = await assetIdFor(blob);
+  await db.assets.add({ id, blob, name: 'example', mimeType: blob.type });
+  await db.assets.add({ id: await assetIdFor(new Blob(['private'])), blob: new Blob(['private']) });
+  const checkpoint = new TextEncoder().encode('Document with ' + id);
+  await initializeContent(first.id, { kind: 'markdown', checkpoint }, [{ text: 'Searchable', label: 'Text' }]);
+  const { createExlsxBaseline, restoreExlsxDocument } = await import('@smartdoca/sheet/yjs');
+  const bundle = await createExlsxBaseline({
+    id: child.id, name: 'Child', appVersion: '0.25.1', locale: 'enUS', styles: {}, sheetOrder: ['s'],
+    sheets: { s: { id: 's', name: 'Sheet 1', rowCount: 10, columnCount: 10, cellData: { 0: { 0: { v: 'Test' } } } } },
+  }, child.id);
+  await initializeContent(child.id, { kind: 'sheet', bundle }, []);
+  await db.annotations.add({ id: 'note', docId: first.id, anchor: { kind: 'markdown', value: { from: 1 } },
+    body: 'Test', quote: 'Document', createdAt: 1, updatedAt: 2 });
+  const file = await createBackup(new Set([second.id, first.id, leaf.id]));
+  await db.assets.clear();
+  const copies = await restoreBackup(file, parent.id);
+  assert.deepEqual(copies.map(n => n.title), ['First', 'Child', 'Leaf', 'Second']);
+  assert.deepEqual(copies.map(n => n.parentId), [parent.id, copies[0].id, copies[1].id, parent.id]);
+  assert.deepEqual([copies[0].order, copies[3].order], [1, 2]);
+  assert.ok(copies[2].starredAt);
+  assert.deepEqual((await db.contents.get(copies[0].id)).state.checkpoint, checkpoint);
+  const restoredBundle = (await db.contents.get(copies[1].id)).state.bundle;
+  assert.deepEqual(restoredBundle.update, bundle.update);
+  assert.equal(restoredBundle.baseline.workbookId, child.id);
+  const workbook = await restoreExlsxDocument(restoredBundle);
+  workbook.destroy();
+  assert.equal((await db.searchIndex.get(copies[0].id)).parts[0].text, 'Searchable');
+  const note = await db.annotations.where('docId').equals(copies[0].id).first();
+  assert.notEqual(note.id, 'note');
+  assert.equal(note.body, 'Test');
+  assert.equal(await (await db.assets.get(id)).blob.text(), 'attachment');
+  const again = await restoreBackup(file, null);
+  assert.equal(again[0].parentId, null);
+  assert.notEqual(again[0].id, copies[0].id);
+  assert.equal(await db.assets.count(), 1);
+  assert.equal(await db.annotations.count(), 3);
+});
+
+test('Full backup excludes trash and rejects damaged files and missing destinations without partial writes', async () => {
+  await createNode(null, 'rich', 'Keep');
+  await trashBranch((await createNode(null, 'canvas', 'Trash')).id);
+  const file = await createBackup(null);
+  await assert.rejects(restoreBackup(file.slice(0, -3), null));
+  await assert.rejects(restoreBackup(file, 'missing'));
+  assert.equal(await db.nodes.count(), 2);
+  assert.deepEqual((await restoreBackup(file, null)).map(n => n.title), ['Keep']);
+});
+
+const { importFile } = await server.ssrLoadModule('/src/import-file.ts');
+
+test('DOCX import creates a searchable child with an independent editable checkpoint', async () => {
+  const { exportDocument } = await import('@smartdoca/slate/conversion');
+  const parent = await createNode(null, 'rich', 'Parent');
+  const file = await exportDocument([{ id: 'heading', type: 'paragraph', children: [{ text: '中文 example' }] }],
+    { format: 'docx', filename: 'sample.docx' });
+  const { node } = await importFile(parent.id, 'rich', 'Sample', new File([file.blob], 'sample.DOCX'));
+  assert.equal(node.parentId, parent.id);
+  assert.equal((await db.searchIndex.get(node.id)).parts[0].text, '中文 example');
+  const doc = new Y.Doc();
+  const runtime = new YjsDocument(doc);
+  try {
+    runtime.restore((await db.contents.get(node.id)).state.checkpoint);
+    assert.equal(runtime.getValue()[0].children[0].text, '中文 example');
+  } finally {
+    runtime.destroy();
+    doc.destroy();
+  }
+});
+
+test('Import rejects wrong types, unreadable files and missing destinations without creating documents', async () => {
+  await assert.rejects(importFile(null, 'sheet', 'Wrong', new File(['example'], 'sample.md')));
+  await assert.rejects(importFile(null, 'rich', 'Corrupt', new File(['broken'], 'sample.docx')));
+  await assert.rejects(importFile('missing', 'rich', 'Orphan', new File(['# Example'], 'sample.md')), /parent|destination/i);
+  for (const table of db.tables) assert.equal(await table.count(), 0);
+});
+
+const { splitTitleIcon, titleIcon, lineTitle } = await server.ssrLoadModule('/src/title.ts');
+const richEditor = await server.ssrLoadModule('/src/editors/rich.tsx');
+const markdownEditor = await server.ssrLoadModule('/src/editors/markdown.tsx');
+
+test('Title icons require a single emoji grapheme followed by a separator and text', () => {
+  for (const icon of ['🏳️‍🌈', '👩🏽‍💻', '🇨🇳', '1️⃣']) {
+    assert.equal(titleIcon(icon), icon);
+    assert.deepEqual(splitTitleIcon(icon + '\u00a0 Plan'), { icon, text: 'Plan' });
+  }
+  assert.equal(titleIcon('📚🚀'), null);
+  assert.equal(splitTitleIcon('📚Plan').icon, null);
+  assert.equal(splitTitleIcon('📚 ').icon, null);
+  assert.equal(splitTitleIcon('📚 ', true).icon, '📚');
+  assert.equal(lineTitle('markdown', '  ### 📚 Plan\r\nMore'), '📚 Plan');
+  assert.equal(lineTitle('markdown', '#hashtag\nMore'), '#hashtag');
+  assert.equal(lineTitle('markdown', '\nMore'), 'Untitled · Markdown');
+});
+
+test('Rich title migration keeps old body IDs and modification time, then renames atomically', async () => {
+  const doc = await createNode(null, 'rich', 'Old');
+  const ydoc = new Y.Doc();
+  const runtime = new YjsDocument(ydoc);
+  try {
+    runtime.initialize([{ id: 'original', type: 'paragraph', children: [{ text: 'Body' }] }]);
+    await initializeContent(doc.id, { kind: 'rich', checkpoint: Y.encodeStateAsUpdate(ydoc) }, []);
+  } finally { runtime.destroy(); ydoc.destroy(); }
+  const existing = await richEditor.prepare(doc);
+  assert.equal((await db.nodes.get(doc.id)).updatedAt, doc.updatedAt);
+  await richEditor.renameStored(existing, '📈 Old');
+  await assert.rejects(richEditor.renameStored(existing, 'Stale'));
+  assert.equal((await db.nodes.get(doc.id)).title, '📈 Old');
+  const record = await richEditor.prepare(await db.nodes.get(doc.id));
+  assert.deepEqual(record.parts.map(part => part.text), ['📈 Old', 'Body']);
+  assert.equal(record.parts[1].target.blockId, 'original');
+  assert.deepEqual((await db.searchIndex.get(doc.id)).parts, record.parts);
+});
+
+test('Markdown imports and closed document renames use the first line and retain formatting and body', async () => {
+  const file = new File(['## **Old**\n\nBody'], 'file.md');
+  const { node } = await importFile(null, 'markdown', 'file', file);
+  assert.equal(node.title, '**Old**');
+  const record = await markdownEditor.prepare(node);
+  await markdownEditor.renameStored(record, 'New');
+  assert.equal((await db.nodes.get(node.id)).title, '**New**');
+  assert.deepEqual((await db.searchIndex.get(node.id)).parts.map(part => part.text), ['## **New**', 'Body']);
+});
+
+test('Legacy Markdown adopts the first line without rewriting its content or modification time', async () => {
+  const { initializeMarkdownDocument, encodeMarkdownCheckpoint } = await import('@smartdoca/markdown');
+  const node = await createNode(null, 'markdown', 'File name');
+  const doc = new Y.Doc();
+  initializeMarkdownDocument(doc, '# 📚 First\nBody');
+  const checkpoint = encodeMarkdownCheckpoint(doc);
+  doc.destroy();
+  await initializeContent(node.id, { kind: 'markdown', checkpoint }, []);
+  const record = await markdownEditor.prepare(node);
+  const synced = await db.nodes.get(node.id);
+  assert.equal(synced.title, '📚 First');
+  assert.equal(synced.updatedAt, node.updatedAt);
+  assert.deepEqual(record.state.checkpoint, checkpoint);
+  assert.equal((await markdownEditor.prepare(synced)).revision, record.revision);
 });

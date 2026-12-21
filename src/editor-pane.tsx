@@ -3,18 +3,11 @@ import { Component, memo, useCallback, useEffect, useImperativeHandle, useRef, u
 import { createPortal } from 'react-dom';
 import { AssetClient } from './assets';
 import { commitContent } from './db';
+import { editorModules } from './editors/registry';
 import type { EditorModule } from './editors/types';
-import type { Annotation, AnnotationTarget, ContentRecord, DocumentNode, DocumentState, EditorKind, EditorPort, SearchPart } from './model';
+import type { Annotation, AnnotationTarget, ContentRecord, DocumentNode, DocumentState, EditorPort, SearchPart } from './model';
 import type { SearchHit } from './search';
 import { EditorControls } from './ui/editor-controls';
-
-const editorModules: Record<EditorKind, () => Promise<EditorModule>> = {
-  rich: () => import('./editors/rich'),
-  markdown: () => import('./editors/markdown'),
-  sheet: () => import('./editors/sheet'),
-  canvas: () => import('./editors/canvas'),
-  slides: () => import('./editors/slides'),
-};
 
 export type Jump = { key: number } & (
   { kind: 'annotation'; note: Annotation } | { kind: 'search'; hit: SearchHit; query: string }
@@ -22,6 +15,7 @@ export type Jump = { key: number } & (
 export type SaveStatus = 'loading' | 'saved' | 'saving' | 'error';
 export interface EditorPaneHandle {
   ready: boolean;
+  rename(title: string): Promise<void>;
   flush(): Promise<void>;
   capture(): AnnotationTarget | null;
 }
@@ -42,7 +36,7 @@ interface Props {
   onJumpResult(request: Jump, ok: boolean): void;
 }
 
-type Edit = { state: DocumentState; parts: SearchPart[] };
+type Edit = { state: DocumentState; parts: SearchPart[]; title?: string };
 
 function contentWriter(initial: ContentRecord, onStatus: Props['onStatus'], onError: Props['onError']) {
   let revision = initial.revision;
@@ -58,7 +52,7 @@ function contentWriter(initial: ContentRecord, onStatus: Props['onStatus'], onEr
         const next = pending;
         pending = undefined;
         try {
-          revision = await commitContent(initial.id, revision, next.state, next.parts);
+          revision = await commitContent(initial.id, revision, next.state, next.parts, next.title);
         } catch (error) {
           pending ??= next;
           throw error;
@@ -78,8 +72,8 @@ function contentWriter(initial: ContentRecord, onStatus: Props['onStatus'], onEr
     return current;
   }
   return {
-    put(state: DocumentState, parts: SearchPart[]) {
-      pending = { state, parts };
+    put(state: DocumentState, parts: SearchPart[], title?: string) {
+      pending = { state, parts, title };
       void drain().catch(() => {});
     },
     async flush() { while (current || pending) await drain(); },
@@ -138,8 +132,8 @@ export const EditorPane = memo(function EditorPane(props: Props) {
     return () => { present = false; assets.dispose(); };
   }, [doc.id, doc.kind, retry, onStatus, onError]);
 
-  const save = useCallback((state: DocumentState, parts: SearchPart[]) => {
-    writer.current?.put(state, parts);
+  const save = useCallback((state: DocumentState, parts: SearchPart[], title?: string) => {
+    writer.current?.put(state, parts, title);
   }, []);
   useEffect(() => {
     if (!port) return;
@@ -156,6 +150,13 @@ export const EditorPane = memo(function EditorPane(props: Props) {
   }, [port, onError, onStatus]);
   useImperativeHandle(props.ref, () => ({
     ready: Boolean(port) && !failure,
+    async rename(title) {
+      if (!port?.rename) throw new Error(t('error.editor'));
+      port.rename(title);
+      // Slate publishes its change in a microtask.
+      await Promise.resolve();
+      await writer.current?.flush();
+    },
     capture: () => port?.capture() ?? null,
     async flush() {
       await port?.flush?.();

@@ -1,4 +1,5 @@
 import { t } from './i18n';
+import type { RemoteModel, VisionCredential } from './vision-api';
 import type { CanvasEditorRef, CanvasValue } from '@smartdoca/canvas';
 import type { MarkdownTextAnchor } from '@smartdoca/markdown';
 import type { SpreadsheetEditorHandle } from '@smartdoca/sheet';
@@ -50,7 +51,8 @@ export interface SearchPart {
 }
 
 export type DocumentState =
-  | { kind: 'rich' | 'markdown' | 'slides'; checkpoint: Uint8Array }
+  | { kind: 'rich' | 'markdown'; checkpoint: Uint8Array; firstLineTitle?: boolean }
+  | { kind: 'slides'; checkpoint: Uint8Array }
   | { kind: 'sheet'; bundle: ExlsxRecoveryBundle }
   | { kind: 'canvas'; value: CanvasValue };
 
@@ -71,12 +73,20 @@ export interface Annotation extends AnnotationTarget {
   resolvedAt?: number;
 }
 
-export type ImageProvider = 'ocr' | 'vision' | 'both';
+export type ImageProvider = 'ocr' | 'vision' | 'both' | 'remote' | 'remote-both';
+export type RemoteSettings = RemoteModel & { credential?: VisionCredential };
+export function usesRemote(provider: ImageProvider) {
+  return provider === 'remote' || provider === 'remote-both';
+}
+export function usesOcr(provider: ImageProvider) {
+  return provider === 'ocr' || provider === 'both' || provider === 'remote-both';
+}
 export interface ImageSettings {
   provider: ImageProvider;
   languages: 'chi_sim+eng' | 'eng';
   endpoint: string;
   model: string;
+  remote?: RemoteSettings;
 }
 
 export const defaultImageSettings: ImageSettings = {
@@ -112,6 +122,7 @@ export interface EditorDownload {
 }
 
 export interface EditorPort {
+  rename?(title: string): void;
   capture(): AnnotationTarget | null;
   reveal(anchor: Anchor): boolean | Promise<boolean>;
   find(target: SearchTarget, query: string): boolean | Promise<boolean>;

@@ -4,14 +4,16 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { createPortal } from 'react-dom';
 import {
   CollaborativeMarkdownEditor, createHostMarkdownSession, createMarkdownTextAnchor, encodeMarkdownCheckpoint, exportMarkdownFile, MarkdownPreview,
-  initializeMarkdownDocument, observeLocalMarkdownUpdates, Toolbar, type CollaborativeMarkdownEditorHandle,
+  getMarkdownText, initializeMarkdownDocument, observeLocalMarkdownUpdates, Toolbar, type CollaborativeMarkdownEditorHandle,
   type MarkdownSelectionAction, type MarkdownTextAnchor, type ToolbarProps,
 } from '@smartdoca/markdown';
 import * as Y from 'yjs';
 import '@smartdoca/markdown/style.css';
 import { isLocalAsset } from '../assets';
-import { db, initializeContent } from '../db';
-import type { DocumentNode, SearchPart } from '../model';
+import { commitContent, db, initializeContent } from '../db';
+import type { ContentRecord, DocumentNode, SearchPart } from '../model';
+import { lineTitle } from '../title';
+import { renameMarkdown } from './markdown-title';
 import { setupText } from '../samples';
 import { nativeTextMatches } from './text-matches';
 import { anchorsOf, type RuntimeProps } from './types';
@@ -30,7 +32,7 @@ function MarkdownToolbar(props: ToolbarProps) {
 }
 const localChrome = { Header: () => null, Footer: () => null, Toolbar: MarkdownToolbar, Preview: MarkdownPreview };
 
-function markdownParts(source: string): SearchPart[] {
+export function markdownParts(source: string): SearchPart[] {
   const parts: SearchPart[] = [];
   let from = 0;
   for (const line of source.split('\n')) {
@@ -45,14 +47,35 @@ function markdownParts(source: string): SearchPart[] {
   return parts;
 }
 
+export async function renameStored(record: ContentRecord, title: string) {
+  if (record.state.kind !== 'markdown') throw new Error(t('error.format'));
+  const ydoc = new Y.Doc();
+  try {
+    Y.applyUpdate(ydoc, record.state.checkpoint);
+    const text = getMarkdownText(ydoc);
+    renameMarkdown(text, title);
+    const source = text.toString();
+    return commitContent(record.id, record.revision, { kind: 'markdown', firstLineTitle: true, checkpoint: encodeMarkdownCheckpoint(ydoc) },
+      markdownParts(source), lineTitle('markdown', source));
+  } finally { ydoc.destroy(); }
+}
+
 export async function prepare(doc: DocumentNode) {
   const existing = await db.contents.get(doc.id);
-  if (existing) return existing;
+  if (existing?.state.kind === 'markdown' && existing.state.firstLineTitle) return existing;
   const ydoc = new Y.Doc();
-  const initial = doc.id === 'demo-setup' ? setupText : '';
   try {
+    if (existing) {
+      if (existing.state.kind !== 'markdown') throw new Error(t('error.format'));
+      Y.applyUpdate(ydoc, existing.state.checkpoint);
+      const title = lineTitle('markdown', getMarkdownText(ydoc).toString());
+      const state = { ...existing.state, firstLineTitle: true };
+      const revision = await commitContent(doc.id, existing.revision, state, existing.parts, title, true);
+      return { ...existing, state, revision };
+    }
+    const initial = '# ' + doc.title + (doc.id === 'demo-setup' ? setupText.slice(setupText.indexOf('\n')) : '\n');
     initializeMarkdownDocument(ydoc, initial);
-    return await initializeContent(doc.id, { kind: 'markdown', checkpoint: encodeMarkdownCheckpoint(ydoc) }, markdownParts(initial));
+    return await initializeContent(doc.id, { kind: 'markdown', firstLineTitle: true, checkpoint: encodeMarkdownCheckpoint(ydoc) }, markdownParts(initial));
   } finally { ydoc.destroy(); }
 }
 
@@ -92,9 +115,10 @@ export function Surface(props: RuntimeProps) {
     },
   }], [capture, onCreateNote, onError, locale]);
   useEffect(() => {
-    const stop = observeLocalMarkdownUpdates(session, () => onSave(
-      { kind: 'markdown', checkpoint: encodeMarkdownCheckpoint(session.doc) }, markdownParts(session.text.toString()),
-    ));
+    const stop = observeLocalMarkdownUpdates(session, () => {
+      const source = session.text.toString();
+      onSave({ kind: 'markdown', firstLineTitle: true, checkpoint: encodeMarkdownCheckpoint(session.doc) }, markdownParts(source), lineTitle('markdown', source));
+    });
     return () => {
       stop();
       session.dispose?.();
@@ -104,6 +128,7 @@ export function Surface(props: RuntimeProps) {
   useEffect(() => {
     onReady({
       capture,
+      rename: title => renameMarkdown(session.text, title),
       reveal: anchor => anchor.kind === 'markdown' && Boolean(ref.current?.revealAnchor(anchor.value)),
       find: (target, query) => {
         const handle = ref.current;

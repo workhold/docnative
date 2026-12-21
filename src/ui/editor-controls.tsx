@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp, Download, Play, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { EditorDownload, EditorFindSession, EditorPort } from '../model';
 
-function saveFile(file: { blob: Blob; filename: string }) {
+export function saveFile(file: { blob: Blob; filename: string }) {
   const url = URL.createObjectURL(file.blob);
   const link = document.createElement('a');
   link.href = url;

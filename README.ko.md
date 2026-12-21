@@ -15,12 +15,12 @@
 
 | 운영 체제 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-arm64.dmg) | DocNative를 응용 프로그램 폴더로 드래그합니다. |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-x64.dmg) | DocNative를 응용 프로그램 폴더로 드래그합니다. |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-win-x64.exe) | 설치 프로그램을 실행합니다. |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-linux-x86_64.AppImage) | 실행 권한을 부여한 후 파일을 엽니다. |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-arm64.dmg) | DocNative를 응용 프로그램 폴더로 드래그합니다. |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-x64.dmg) | DocNative를 응용 프로그램 폴더로 드래그합니다. |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-win-x64.exe) | 설치 프로그램을 실행합니다. |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-linux-x86_64.AppImage) | 실행 권한을 부여한 후 파일을 엽니다. |
 
-[v0.1.2](https://github.com/workhold/docnative/releases/tag/v0.1.2) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.2/SHA256SUMS.txt)
+[v0.1.3](https://github.com/workhold/docnative/releases/tag/v0.1.3) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.3/SHA256SUMS.txt)
 
 > 0.1.1은 새 로컬 문서함을 사용합니다. 0.1.0 문서함은 그대로 두고 데이터를 가져오지 않습니다.
 
@@ -58,7 +58,11 @@ macOS 버전은 임시 서명을 사용하며 Apple 공증을 받지 않았습�
 
 본문, 이미지, 주석으로 결과를 필터링할 수 있습니다. 공백으로 구분한 검색어가 한 결과에 모두 포함되어야 합니다. 데스크톱 앱에는 영어 및 중국어 간체 OCR 데이터가 포함되어 처음부터 오프라인으로 사용할 수 있습니다. 컴퓨터에 설치한 Ollama 비전 모델을 지정하면 검색 가능한 이미지 설명도 생성할 수 있습니다.
 
-문서, 첨부 파일, 즐겨찾기, 주석은 로컬 프로필의 IndexedDB에 저장됩니다. 브라우저 미리 보기는 프로필과 사이트 주소별로 별도의 문서함을 사용합니다. 사이트 데이터를 지우면 해당 문서함과 휴지통도 삭제됩니다. 자동 동기화, 클라우드 백업, 브라우저 데이터 자동 이전은 제공되지 않습니다. 백업하려면 앱을 완전히 종료한 다음 아래 폴더 전체를 복사하세요.
+**원격 비전 모델(선택 사항)**. 기본값은 로컬 OCR입니다. 설정에서 원격 모델을 단독으로 사용하거나 로컬 OCR과 함께 선택하세요. OpenAI 호환 API 또는 Ollama를 선택하고 모델 이름, 서비스 URL과 필요한 경우 API 키를 입력하세요. 연결 테스트는 자동 생성한 예시 이미지만 전송합니다. 동의 후 저장하면 기존 문서와 새 문서의 이미지가 지정한 서비스로 전송되며 요금이 발생할 수 있습니다. 원격 API 키에는 HTTPS가 필요합니다. 브라우저 버전은 CORS 허용이 필요하며 키를 메모리에만 보관합니다.
+
+**클라우드 백업**. **다운로드** 옆의 구름을 클릭하고 동기화 폴더를 선택하세요. 업로드 상태는 해당 앱에서 확인할 수 있습니다. Nutstore, 123 Cloud Drive, Koofr 또는 다른 WebDAV 서비스로 직접 업로드하려면 기존 폴더의 HTTPS 주소, 계정과 앱 비밀번호를 입력하세요. 전체 문서 트리나 선택한 분기를 매시간, 매일 또는 매주 백업할 수 있습니다. 저장한 뒤 구름을 클릭하면 바로 백업하고 화살표로 설정을 변경합니다. 앱을 열어 둔 동안 실행하며 놓친 백업은 다음 실행 시 한 번 수행합니다. 매번 별도의 암호화되지 않은 파일이 생성되며 **백업 불러오기**로 복원할 수 있습니다.
+
+문서, 첨부 파일, 즐겨찾기, 주석은 로컬 프로필의 IndexedDB에 저장됩니다. 브라우저 미리 보기는 프로필과 사이트 주소별로 별도의 문서함을 사용합니다. 사이트 데이터를 지우면 해당 문서함과 휴지통도 삭제됩니다. 백업하려면 앱을 완전히 종료한 다음 아래 폴더 전체를 복사하세요.
 
 | 운영 체제 | DocNative |
 | --- | --- |

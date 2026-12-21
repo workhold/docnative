@@ -1,4 +1,6 @@
-const { app, ipcMain } = require('electron');
+const { app, dialog, ipcMain, safeStorage } = require('electron');
+const { installBackup } = require('./backup.cjs');
+const { installVision } = require('./vision.cjs');
 const path = require('node:path');
 const { install, createWindow, origin } = require('./runtime.cjs');
 
@@ -50,6 +52,9 @@ else {
   app.on('before-quit', () => { quitting = true; });
   app.whenReady().then(() => {
     install(path.join(__dirname, '..', 'dist'));
+    installVision({ ipcMain, safeStorage, origin, getWindow: () => main, api: require('./vision-api.cjs') });
+    installBackup({ ipcMain, dialog, safeStorage, origin, getWindow: () => main,
+      userData: app.getPath('userData'), api: require('./webdav.cjs') });
     open();
     app.on('activate', open);
   });

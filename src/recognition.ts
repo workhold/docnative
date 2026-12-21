@@ -1,8 +1,10 @@
 import { t } from './i18n';
 import { useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from './db';
-import type { AssetRecord, ImageSettings, Recognition } from './model';
+import { db, loadImageSettings } from './db';
+import { usesOcr, usesRemote, type AssetRecord, type ImageSettings, type Recognition } from './model';
+import { remoteVision } from './remote-vision';
+import { prompt } from './vision-api';
 import { recognitionKey } from './search';
 
 export function modelEndpoint(value: string) {
@@ -53,6 +55,13 @@ async function runOcr(asset: AssetRecord, settings: ImageSettings, signal: Abort
 }
 
 async function runVision(asset: AssetRecord, settings: ImageSettings, signal: AbortSignal) {
+  if (usesRemote(settings.provider)) {
+    if (!settings.remote) throw Error(t('remote.endpointinvalid'));
+    // Re-encode pixels locally. Never send the source file or its metadata.
+    const image = await reducedImage(asset.blob);
+    signal.throwIfAborted();
+    return remoteVision(settings.remote, image, signal);
+  }
   const endpoint = modelEndpoint(settings.endpoint);
   const model = settings.model.trim();
   if (!model || /(?:[-:]cloud)(?:$|[:/])/i.test(model)) throw new Error(t('error.model'));
@@ -69,7 +78,7 @@ async function runVision(asset: AssetRecord, settings: ImageSettings, signal: Ab
   const image = await reducedImage(asset.blob).catch(() => chunksAsBase64(asset.blob));
   const response = await post('/api/chat', {
     model, stream: false, options: { num_predict: 320 },
-    messages: [{ role: 'user', content: 'Describe the subject and scene briefly for local search. Transcribe all legible text in its original language.', images: [image] }],
+    messages: [{ role: 'user', content: prompt, images: [image] }],
   });
   if (!response.ok) throw new Error(t('error.vision'));
   const result = await response.json() as { message?: { content?: string } };
@@ -79,7 +88,7 @@ async function runVision(asset: AssetRecord, settings: ImageSettings, signal: Ab
 async function recognize(asset: AssetRecord, settings: ImageSettings, key: string, signal: AbortSignal) {
   const result: Recognition = { key };
   const tasks = [
-    ...(settings.provider === 'vision' ? [] : [['text', runOcr(asset, settings, signal)] as const]),
+    ...(usesOcr(settings.provider) ? [['text', runOcr(asset, settings, signal)] as const] : []),
     ...(settings.provider === 'ocr' ? [] : [['description', runVision(asset, settings, signal)] as const]),
   ];
   const outcomes = await Promise.allSettled(tasks.map(([, task]) => task));
@@ -90,25 +99,45 @@ async function recognize(asset: AssetRecord, settings: ImageSettings, key: strin
   return result;
 }
 
+export async function recognitionImages(remote: boolean) {
+  if (!remote) return db.assets.where('mimeType').startsWith('image/').toArray();
+  const active = new Set((await db.nodes.toArray()).filter(item => !item.trash).map(item => item.id));
+  const ids = new Set<string>();
+  for (const record of await db.searchIndex.toArray()) {
+    if (!active.has(record.id)) continue;
+    for (const part of record.parts) if (part.assetId) ids.add(part.assetId);
+  }
+  const assets = await db.assets.bulkGet([...ids]);
+  return assets.filter((item): item is AssetRecord => !!item?.mimeType.startsWith('image/'));
+}
+
 export function useImageRecognition(settings: ImageSettings) {
   const key = recognitionKey(settings);
+  const credential = usesRemote(settings.provider) ? settings.remote?.credential : undefined;
   const queued = useLiveQuery(async () => {
-    const images = await db.assets.where('mimeType').startsWith('image/').toArray();
+    const stored = await loadImageSettings();
+    if (recognitionKey(stored) !== key) return null;
+    const images = await recognitionImages(usesRemote(settings.provider));
     return {
+      key,
       next: images.find(asset => asset.recognition?.key !== key),
       pending: images.filter(asset => asset.recognition?.key !== key).length,
       failed: images.filter(asset => asset.recognition?.key === key && asset.recognition.error),
     };
   }, [key]);
-  const next = queued?.next;
+  const next = queued?.key === key ? queued.next : undefined;
   useEffect(() => {
     if (!next) return;
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(120_000)]);
     void recognize(next, settings, key, signal).then(result => {
-      if (!controller.signal.aborted) return db.assets.update(next.id, { recognition: result });
+      if (!controller.signal.aborted) return db.transaction('rw', db.assets, db.settings, async () => {
+        if (!controller.signal.aborted && recognitionKey(await loadImageSettings()) === key) {
+          await db.assets.update(next.id, { recognition: result });
+        }
+      });
     }).catch(error => console.error('Failed to save image index', error));
     return () => controller.abort();
-  }, [next?.id, key]);
+  }, [next?.id, key, credential?.token]);
   return { pending: queued?.pending ?? 0, failed: queued?.failed ?? [] };
 }

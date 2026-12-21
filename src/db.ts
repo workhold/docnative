@@ -5,7 +5,8 @@ import {
   type ContentRecord, type DocumentNode, type DocumentState, type ImageSettings, type EditorKind, type SearchPart,
 } from './model';
 
-type Preference = { id: 'initialized' | 'richIndexV2'; value: true } | { id: 'images'; value: ImageSettings };
+type Preference = { id: 'initialized' | 'richIndexV2'; value: true } | { id: 'images'; value: ImageSettings }
+  | { id: 'cloud'; value: import('./cloud').CloudBackup };
 type LocalDatabase = Dexie & {
   nodes: EntityTable<DocumentNode, 'id'>;
   contents: EntityTable<ContentRecord, 'id'>;
@@ -57,7 +58,7 @@ export async function updateLibraryIndex() {
   else throw new Error(t('error.index'));
 }
 
-export async function createNode(parentId: string | null, kind: EditorKind, title: string) {
+export async function createNode(parentId: string | null, kind: EditorKind, title: string, id: string = crypto.randomUUID()) {
   if (!editorKinds.includes(kind)) throw new Error(t('error.format'));
   return db.transaction('rw', db.nodes, async () => {
     const nodes = await db.nodes.filter(node => !node.trash).toArray();
@@ -72,7 +73,7 @@ export async function createNode(parentId: string | null, kind: EditorKind, titl
     }
     const now = Date.now();
     const node: DocumentNode = {
-      id: crypto.randomUUID(), parentId, kind, title: name, order: (siblings.at(-1)?.order ?? -1) + 1,
+      id, parentId, kind, title: name, order: (siblings.at(-1)?.order ?? -1) + 1,
       createdAt: now, updatedAt: now, starredAt: 0,
     };
     await db.nodes.add(node);
@@ -156,14 +157,14 @@ export async function initializeContent(id: string, state: DocumentState, parts:
   });
 }
 
-export async function commitContent(id: string, revision: number, state: DocumentState, parts: SearchPart[]) {
+export async function commitContent(id: string, revision: number, state: DocumentState, parts: SearchPart[], title?: string, preserveTime = false) {
   return db.transaction('rw', db.contents, db.nodes, db.searchIndex, async () => {
     const previous = await db.contents.get(id);
     if (previous?.revision !== revision) throw new Error(t('error.conflict'));
     const next = revision + 1;
     await db.contents.put({ id, revision: next, state, parts });
     await db.searchIndex.put({ id, parts });
-    await db.nodes.update(id, { updatedAt: Date.now() });
+    await db.nodes.update(id, { ...(!preserveTime && { updatedAt: Date.now() }), ...(title && { title }) });
     return next;
   });
 }

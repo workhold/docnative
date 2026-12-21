@@ -1,6 +1,6 @@
 import { isMessageKey, t } from './i18n';
 import { db } from './db';
-import type { Annotation, DocumentNode, ImageSettings, SearchTarget } from './model';
+import { usesOcr, usesRemote, type Annotation, type DocumentNode, type ImageSettings, type SearchTarget } from './model';
 import { sampleParts } from './samples';
 
 export type SearchScope = 'all' | 'text' | 'images' | 'notes';
@@ -19,8 +19,9 @@ const normalize = (text: string) => text.normalize('NFKC').toLowerCase();
 
 export function recognitionKey(settings: ImageSettings) {
   return JSON.stringify([
-    settings.provider, ...(settings.provider !== 'vision' ? [settings.languages] : []),
-    ...(settings.provider !== 'ocr' ? [settings.endpoint, settings.model] : []),
+    settings.provider, ...(usesOcr(settings.provider) ? [settings.languages] : []),
+    ...(usesRemote(settings.provider) ? [settings.remote?.protocol, settings.remote?.endpoint, settings.remote?.model]
+      : settings.provider !== 'ocr' ? [settings.endpoint, settings.model] : []),
   ]);
 }
 
@@ -65,6 +66,28 @@ export async function loadSearchParts(key: string, includeImages: boolean) {
 }
 
 export const resultLimit = 120;
+
+export const previewLimit = 3;
+
+export function groupSearchHits(hits: SearchHit[], expandedDocs: ReadonlySet<string> = new Set()) {
+  const byDocument = new Map<string, SearchHit[]>();
+  for (const hit of hits.slice(0, resultLimit)) {
+    const group = byDocument.get(hit.doc.id);
+    if (group) group.push(hit);
+    else byDocument.set(hit.doc.id, [hit]);
+  }
+  // Keyboard navigation follows the same order as the grouped list.
+  const results: SearchHit[] = [];
+  const groups = Array.from(byDocument.values(), matches => {
+    const doc = matches[0].doc;
+    const expanded = expandedDocs.has(doc.id);
+    const items = expanded ? matches : matches.slice(0, previewLimit);
+    const start = results.length;
+    results.push(...items);
+    return { doc, items, start, expanded, total: matches.length };
+  });
+  return { groups, results };
+}
 
 export function searchLibrary(query: string, scope: SearchScope, nodes: ReadonlyMap<string, DocumentNode>,
   parts: IndexedPart[], notes: Annotation[]) {

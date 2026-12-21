@@ -27,7 +27,7 @@ The normal desktop command opens the local DocNative profile. Back it up before 
 
 - [Library and persistence](src/db.ts) handles the document tree, trash, local assets and editor checkpoints. Preserve existing records and cover migrations with tests.
 - [Editors](src/editors/) integrate the five [Doca packages](https://github.com/workhold/doca). Check save, reopen, search, note creation and navigation after an editor change. Test a document with an attachment.
-- [Image recognition](src/recognition.ts) queues local OCR and optional local model work. Keep remote services out of the default flow. The [desktop staging script](scripts/stage-desktop.mjs) ships the worker, WebAssembly and language data.
+- [Image recognition](src/recognition.ts) runs local OCR by default. The [vision client](src/vision-api.ts) supports optional remote processing. Test against a loopback stub and keep service keys out of logs, search data and backups. The [desktop staging script](scripts/stage-desktop.mjs) ships the worker, WebAssembly and language data.
 - [Desktop](desktop/) contains the sandboxed window, close handshake, protocol and installer settings. The packaged app loads static files through its own protocol. It does not need Vite.
 
 ## Translate the app

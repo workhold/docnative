@@ -2,7 +2,8 @@ import { t, languageTag } from '../i18n';
 import { ArrowUpRight, CircleCheck, MessageSquare, PencilLine, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Annotation, AnnotationTarget, DocumentNode } from '../model';
-import { TypeIcon } from './tree';
+import { splitTitleIcon } from '../title';
+import { DocumentIcon } from './tree';
 
 export interface Draft extends AnnotationTarget {
   docId: string;
@@ -118,8 +119,8 @@ export function NotesPane(props: Props) {
         return <article className="note-card" key={note.id} data-note-id={note.id} data-active={note.id === activeId || undefined}>
           <button type="button" className="note-jump" onClick={() => jump(note)} aria-label={t('notes.jump', { quote: note.quote })}>
             <span className="note-header">
-              <span className="note-avatar"><TypeIcon kind={node.kind} size={14} /></span>
-              <strong>{node.title}</strong>
+              <span className="note-avatar"><DocumentIcon doc={node} size={14} /></span>
+              <strong>{splitTitleIcon(node.title).text}</strong>
               <ArrowUpRight size={14} className="note-arrow" />
             </span>
             <span className="note-quote">{note.quote}</span>

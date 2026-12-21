@@ -11,7 +11,7 @@ import type { DocumentNode, SearchPart } from '../model';
 import { nativeTextMatches } from './text-matches';
 import { anchorsOf, type RuntimeProps } from './types';
 
-function canvasParts(value: CanvasValue): SearchPart[] {
+export function canvasParts(value: CanvasValue): SearchPart[] {
   const parts: SearchPart[] = [];
   function visit(input: unknown) {
     if (!input || typeof input !== 'object') return;

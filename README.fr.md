@@ -15,12 +15,12 @@ Regroupez dans une même arborescence le plan d’une expédition, la liste du m
 
 | Système | Fichier | Installation |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-arm64.dmg) | Faites glisser DocNative dans Applications. |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-x64.dmg) | Faites glisser DocNative dans Applications. |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-win-x64.exe) | Lancez le programme d’installation. |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-linux-x86_64.AppImage) | Rendez le fichier exécutable, puis ouvrez-le. |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-arm64.dmg) | Faites glisser DocNative dans Applications. |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-x64.dmg) | Faites glisser DocNative dans Applications. |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-win-x64.exe) | Lancez le programme d’installation. |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-linux-x86_64.AppImage) | Rendez le fichier exécutable, puis ouvrez-le. |
 
-[v0.1.2](https://github.com/workhold/docnative/releases/tag/v0.1.2) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.2/SHA256SUMS.txt)
+[v0.1.3](https://github.com/workhold/docnative/releases/tag/v0.1.3) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.3/SHA256SUMS.txt)
 
 > La version 0.1.1 crée une nouvelle bibliothèque locale. Celle de la version 0.1.0 reste intacte et son contenu n’est pas importé.
 
@@ -58,7 +58,11 @@ Ouvrez **Expedition brief**. Une fois la reconnaissance terminée, cherchez `NR-
 
 Filtrez les résultats par texte, image ou note. Les mots séparés par des espaces doivent figurer dans le même résultat. L’application inclut les données de reconnaissance de caractères en anglais et en chinois simplifié. La reconnaissance fonctionne hors ligne dès la première utilisation. Un modèle de vision Ollama installé localement peut aussi produire des descriptions consultables.
 
-Les documents, pièces jointes, favoris et notes sont stockés dans IndexedDB dans le profil de l’application. La version Web dispose d’une bibliothèque distincte par profil de navigateur et par origine. Effacer les données du site supprime aussi sa bibliothèque et sa corbeille. Il n’y a ni synchronisation automatique, ni sauvegarde en ligne, ni transfert automatique depuis le navigateur. Pour créer une sauvegarde, quittez l’application et copiez le dossier complet indiqué ci-dessous.
+**Vision à distance (facultative).** Par défaut, l’OCR reste local. Dans les paramètres, choisissez un modèle distant seul ou avec l’OCR local. Sélectionnez une API compatible OpenAI ou Ollama, puis indiquez le modèle, l’URL et la clé API éventuelle. Le test envoie uniquement une image générée. Une fois votre accord enregistré, les images des documents existants et futurs seront envoyées au service choisi, ce qui peut entraîner des frais. Les clés distantes exigent HTTPS. Dans le navigateur, le service doit autoriser CORS et la clé reste en mémoire uniquement.
+
+**Sauvegarde en ligne.** Cliquez sur le nuage à côté de **Télécharger**. Choisissez un dossier synchronisé et vérifiez l’envoi dans le client de synchronisation. Pour envoyer directement vers Nutstore, 123 Cloud Drive, Koofr ou un autre service WebDAV, indiquez l’URL HTTPS du dossier existant, le compte et le mot de passe d’application. Sélectionnez toute l’arborescence ou certaines branches. Le nuage lance la sauvegarde et la flèche permet de modifier la fréquence horaire, quotidienne ou hebdomadaire. L’application ouverte exécute les sauvegardes et rattrape les échéances manquées une seule fois au prochain lancement. Chaque fichier distinct et non chiffré peut être restauré avec **Charger une sauvegarde**.
+
+Les documents, pièces jointes, favoris et notes sont stockés dans IndexedDB dans le profil de l’application. La version Web dispose d’une bibliothèque distincte par profil de navigateur et par origine. Effacer les données du site supprime aussi sa bibliothèque et sa corbeille. Pour créer une sauvegarde, quittez l’application et copiez le dossier complet indiqué ci-dessous.
 
 | Système | DocNative |
 | --- | --- |

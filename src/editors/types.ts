@@ -11,7 +11,7 @@ export interface RuntimeProps {
   activeNote?: string;
   onCreateNote(target: AnnotationTarget): void;
   onNoteClick(...ids: string[]): void;
-  onSave(state: DocumentState, parts: SearchPart[]): void;
+  onSave(state: DocumentState, parts: SearchPart[], title?: string): void;
   onReady(port: EditorPort | null): void;
   onError(error: unknown): void;
   colorMode: 'light' | 'dark';
@@ -19,6 +19,7 @@ export interface RuntimeProps {
 
 export type EditorModule = {
   prepare(doc: DocumentNode, assets: AssetClient): Promise<ContentRecord>;
+  renameStored?(record: ContentRecord, title: string): Promise<number>;
   Surface: ComponentType<RuntimeProps>;
 };
 

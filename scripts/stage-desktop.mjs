@@ -2,6 +2,7 @@ import { appendFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
+import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
 const { name, productName, version, description, author, license, homepage, main } = require('../package.json');
@@ -14,8 +15,14 @@ await rm(base, { recursive: true, force: true });
 await mkdir(base, { recursive: true });
 await cp('dist', base + '/dist', { recursive: true });
 await cp('LICENSE', base + '/LICENSE');
-for (const file of ['main.cjs', 'preload.cjs', 'runtime.cjs']) {
+for (const file of ['main.cjs', 'preload.cjs', 'runtime.cjs', 'vision.cjs', 'backup.cjs']) {
   await cp('desktop/' + file, base + '/desktop/' + file);
+}
+for (const name of ['vision-api', 'webdav']) {
+  const api = ts.transpileModule(await readFile('src/' + name + '.ts', 'utf8'), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  });
+  await writeFile(base + '/desktop/' + name + '.cjs', api.outputText);
 }
 await writeFile(base + '/package.json', JSON.stringify({
   name, productName, version, description, author, license, homepage, main,

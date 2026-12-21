@@ -15,12 +15,12 @@
 
 | 平台 | 安装包 | 安装方法 |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-arm64.dmg) | 将 DocNative 拖到“应用程序”。 |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-x64.dmg) | 将 DocNative 拖到“应用程序”。 |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-win-x64.exe) | 运行安装程序。 |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-linux-x86_64.AppImage) | 为文件添加可执行权限后打开。 |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-arm64.dmg) | 将 DocNative 拖到“应用程序”。 |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-x64.dmg) | 将 DocNative 拖到“应用程序”。 |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-win-x64.exe) | 运行安装程序。 |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-linux-x86_64.AppImage) | 为文件添加可执行权限后打开。 |
 
-[v0.1.2](https://github.com/workhold/docnative/releases/tag/v0.1.2) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.2/SHA256SUMS.txt)
+[v0.1.3](https://github.com/workhold/docnative/releases/tag/v0.1.3) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.3/SHA256SUMS.txt)
 
 > 0.1.1 版启用新的本地文档库，保留 0.1.0 的旧库，不导入旧数据。
 
@@ -52,13 +52,37 @@ macOS 版使用临时签名，未经 Apple 公证。Windows 安装包未签名�
 </tr>
 </table>
 
+## 从文件创建文档与备份
+
+点击侧栏顶部或父文档旁的 **＋**，选择 **上传文件**，再选择文档类型和本机文件。可以修改标题。导入后会自动打开新文档。
+
+| 目标类型 | 可导入的文件 |
+| --- | --- |
+| 富文本 | DOCX、Markdown、PDF |
+| Markdown | UTF-8 Markdown、PDF |
+| 表格 | XLSX |
+| 画布 | PNG、JPEG、WebP、SVG，作为单层图片 |
+| 演示文稿 | PPTX |
+
+Office 和 PDF 的复杂排版可能简化。Markdown 中的外部资源不会自动下载。
+
+在文档树标题栏或节点菜单打开 **备份与恢复**。勾选全部文档树或多个节点，每个节点都会包含所有下级文档。备份会生成一个未加密的 `.docnative.gz` 文件，解压后上限为 1 GiB，包含正文、本地附件、收藏和已保存的批注，不含回收站和应用设置。
+
+选择 **加载备份**，打开该文件并指定根目录或父文档。恢复的副本会追加到所选位置并保存在本机。重复恢复会生成新的副本。
+
+**网盘备份**。点击「下载」旁的云朵，选择百度网盘、阿里云盘、OneDrive、Google Drive、Dropbox 或 iCloud Drive 正在同步的文件夹，上传进度可在网盘客户端查看。也可以直接上传到坚果云、123 云盘、Koofr 或其他 WebDAV 服务，填写已有文件夹的 HTTPS 地址、账号和应用密码。桌面版优先使用系统凭据存储，不可用时密码仅在本次会话有效。浏览器版需要服务端允许跨域，密码仅在本次会话有效。
+
+选定整棵文档树或指定分支，可设为仅手动、每小时整点、每天或每周。保存后，点云朵立即备份，点旁边的箭头修改规则。每次生成独立文件。定时任务在应用打开时执行，错过后下次打开会补做一次。从网盘取回文件后，用「加载备份」恢复。
+
 ## 搜索与本地数据
 
 打开示例文档 **Expedition brief**，等图片识别完成后搜索 `NR-017`，就能找到海拔剖面图中印着的考察编号。
 
 可以按正文、图片、批注筛选结果。用空格分隔的关键词需要出现在同一条结果中。桌面版自带简体中文和英文 OCR 数据，首次运行即可离线识别。还可在设置中选择本机已安装的 Ollama 视觉模型，为图片生成可检索的描述。
 
-文档、附件、收藏和批注保存在本机应用配置目录的 IndexedDB 中。浏览器预览版按浏览器配置和站点地址单独存储，清除站点数据会删除对应的库和回收站。桌面版没有自动同步、云备份或浏览器数据迁移。备份时请先完全退出应用，再复制下方整个目录。
+**远端视觉模型（可选）**。默认使用本机 OCR。在 **设置 → 识别方式** 中选择远端视觉模型，也可以搭配本机 OCR。选择 OpenAI 兼容或 Ollama，填写模型名称、服务地址和可选的 API 密钥。**测试连接** 只发送一张自动生成的示例图。勾选授权并保存后，现有和新增文档中的图片都会发往指定服务识别，可能产生费用。远端密钥需通过 HTTPS 传输。网页版需要服务端允许跨域请求，密钥仅保留在内存中。
+
+文档、附件、收藏和批注保存在本机应用配置目录的 IndexedDB 中。浏览器预览版按浏览器配置和站点地址单独存储，清除站点数据会删除对应的库和回收站。如需连同回收站和设置一起复制整个配置目录，请先完全退出应用，再复制下方目录。
 
 | 平台 | DocNative |
 | --- | --- |

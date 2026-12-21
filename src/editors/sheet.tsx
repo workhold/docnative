@@ -79,7 +79,7 @@ async function findCells(handle: SpreadsheetEditorHandle, query: string, matchCa
   };
 }
 
-function sheetParts(snapshot: WorkbookSnapshot, handle?: SpreadsheetEditorHandle): SearchPart[] {
+export function sheetParts(snapshot: WorkbookSnapshot, handle?: SpreadsheetEditorHandle): SearchPart[] {
   const parts: SearchPart[] = [];
   for (const [sheetId, sheet] of Object.entries(snapshot.sheets)) {
     for (const [row, cells] of Object.entries(sheet.cellData ?? {})) {
@@ -220,7 +220,8 @@ export function Surface(props: RuntimeProps) {
 
   if (loadError) throw new Error(loadError);
   if (!session) return <div className="workspace-state">{t('state.document')}</div>;
-  return <SpreadsheetEditor workbookId={doc.id} workbookName={doc.title} locale={locale} colorMode={props.colorMode}
+  // Restored copies have a new library ID. The editor must match the immutable workbook baseline.
+  return <SpreadsheetEditor workbookId={session.baseline.workbookId} workbookName={doc.title} locale={locale} colorMode={props.colorMode}
     collaboration={session} autoSave={false} autoFitContent={false} showSaveState={false} showHeader={false}
     toolbarLayout={locale.startsWith('zh') ? 'two-row' : 'classic'} showInsertToolbar={false} menus={menus}
     resourceAdapter={resourceAdapter} commentMarkers={props.notesOpen ? markers : []} activeCommentId={props.activeNote}

@@ -8,6 +8,11 @@ export function isLocalAsset(id: unknown): id is string {
   return typeof id === 'string' && assetPattern.test(id);
 }
 
+export async function assetIdFor(blob: Blob) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
+  return 'docnative/assets/' + Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 export class AssetClient {
   private urls = new Map<string, string>();
   private closed = false;
@@ -23,8 +28,7 @@ export class AssetClient {
 
   async upload(blob: Blob, options: { name?: string; signal?: AbortSignal } = {}) {
     options.signal?.throwIfAborted();
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
-    const id = 'docnative/assets/' + Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+    const id = await assetIdFor(blob);
     const name = options.name || (blob instanceof File && blob.name) || t('toolbar.attachment');
     const mimeType = blob.type || 'application/octet-stream';
     options.signal?.throwIfAborted();

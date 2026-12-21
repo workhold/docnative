@@ -20,12 +20,12 @@ Keep a field guide, a gear list and a presentation together. Search for a place 
 
 | Platform | Installer | How to install |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-arm64.dmg) | Drag DocNative to Applications. |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-x64.dmg) | Drag DocNative to Applications. |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-win-x64.exe) | Run the installer. |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-linux-x86_64.AppImage) | Make the file executable and launch it. |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-arm64.dmg) | Drag DocNative to Applications. |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-x64.dmg) | Drag DocNative to Applications. |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-win-x64.exe) | Run the installer. |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-linux-x86_64.AppImage) | Make the file executable and launch it. |
 
-[Release notes](https://github.com/workhold/docnative/releases/tag/v0.1.2) · [SHA-256 checksums](https://github.com/workhold/docnative/releases/download/v0.1.2/SHA256SUMS.txt)
+[Release notes](https://github.com/workhold/docnative/releases/tag/v0.1.3) · [SHA-256 checksums](https://github.com/workhold/docnative/releases/download/v0.1.3/SHA256SUMS.txt)
 
 > Version 0.1.1 starts a new local library. It leaves the 0.1.0 library untouched and does not import it.
 
@@ -55,13 +55,36 @@ The workspace above shows the rich text editor. Open any screenshot below for a 
 </tr>
 </table>
 
+## Import and backup
+
+Click **+** at the top of the sidebar or beside a parent document. Choose **Upload file**, select a document type and choose a local file. You can edit the title before importing. The new document opens automatically.
+
+| Destination | Files |
+| --- | --- |
+| Rich text | DOCX, Markdown, PDF |
+| Markdown | UTF-8 Markdown, PDF |
+| Spreadsheet | XLSX |
+| Canvas | PNG, JPEG, WebP or SVG as one image layer |
+| Slides | PPTX |
+
+Complex Office and PDF layouts may change. External Markdown resources are not downloaded automatically.
+
+Open **Backup and restore** from the tree header or a document menu. Back up the entire tree or select branches. Each selection includes all descendants. The unencrypted `.docnative.gz` file contains documents, local attachments, stars and saved notes. Trash and app settings are excluded. The uncompressed size limit is 1 GiB.
+
+Choose **Load backup**, select the file and choose the top level or a parent document. Each restore adds new local copies and leaves existing documents intact.
+
+**Cloud backup.** Click the cloud beside **Download**. Select a folder already synced by Baidu Netdisk, Alipan, OneDrive, Google Drive, Dropbox or iCloud Drive. Check upload status in that app. For direct uploads, use Nutstore, 123 Cloud Drive, Koofr or another WebDAV service with an existing HTTPS folder URL, account and app password. The desktop app uses system credential storage where available. Browser passwords last for the session and the server must allow CORS.
+
+Save a selection and choose manual, hourly, daily or weekly backups. Click the cloud to back up immediately or its arrow to change the rule. The app creates a separate file each time. It runs schedules while open and catches up once after a missed period. Download a file from the drive and use **Load backup** to restore it.
+
 ## Search and storage
 
 To try image search, open **Expedition brief** and let OCR finish. Search for `NR-017` to find the survey number printed inside the elevation profile.
 
 - **Text, notes and images.** Filter search results by source. Separate words with spaces to require them in the same result. The desktop app includes English and Simplified Chinese OCR data and works offline from the first launch. For image descriptions, optionally point Settings to an installed local Ollama vision model.
+- **Remote vision (optional).** In **Settings → Recognition method**, choose a remote model alone or with local OCR. Select OpenAI compatible or Ollama, then enter the model ID, service URL and optional API key. **Test connection** sends one generated image. Once you confirm and save, DocNative sends images from existing and new documents to that service for indexing. Charges may apply. Local OCR remains the default. Use HTTPS for remote API keys. The browser preview requires CORS and keeps the key in memory only.
 - **Local data.** Documents, attachments, stars and notes live in IndexedDB in your desktop profile. The browser preview has a separate library per browser profile and origin. Clearing site data also removes that library and its trash.
-- **Backup.** Quit DocNative before copying the entire profile to a safe location. There is no automatic sync, cloud backup or migration from the browser preview.
+- **Entire profile.** Quit DocNative before copying the entire profile, including trash and settings.
 
 | OS | Desktop profile |
 | --- | --- |

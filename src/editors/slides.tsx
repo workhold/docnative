@@ -13,7 +13,7 @@ import type { DocumentNode, SearchPart } from '../model';
 import { textMatches } from './text-matches';
 import { anchorsOf, type RuntimeProps } from './types';
 
-function slideParts(doc: PresentationDocument): SearchPart[] {
+export function slideParts(doc: PresentationDocument): SearchPart[] {
   const parts: SearchPart[] = [];
   for (const [index, slideId] of doc.slideOrder.entries()) {
     const slide = doc.slides[slideId];

@@ -1,17 +1,24 @@
+import { splitTitleIcon } from '../title';
 import { t } from '../i18n';
-import { ChevronDown, ChevronRight, Ellipsis, FileSymlink, FileText, FileCode2, Network, PencilLine, Plus, Presentation, Star, Table2, Trash2 } from 'lucide-react';
+import { Archive, ChevronDown, ChevronRight, Ellipsis, FileSymlink, FileText, FileCode2, Network, PencilLine, Plus, Presentation, Star, Table2, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTreeDrag } from './tree-drag';
 import { type Placement } from '../db';
-import { byTreeOrder, type DocumentNode, type EditorKind } from '../model';
+import { byTreeOrder, typeLabel, type DocumentNode, type EditorKind } from '../model';
 
 const nodeIcons = { rich: FileText, markdown: FileCode2, sheet: Table2, canvas: Network, slides: Presentation };
 export function TypeIcon({ kind, size = 16 }: { kind: EditorKind; size?: number }) {
   const Icon = nodeIcons[kind];
-  return <Icon data-kind={kind} className="type-icon" size={size} aria-hidden="true" />;
+  return <Icon data-dn-tip={typeLabel(kind)} data-kind={kind} className="type-icon" size={size} aria-hidden="true" />;
 }
 
-export type TreeAction = 'rename' | 'move' | 'star' | 'trash';
+export function DocumentIcon({ doc, size = 16 }: { doc: DocumentNode; size?: number }) {
+  const { icon } = splitTitleIcon(doc.title);
+  return icon ? <span data-dn-tip={typeLabel(doc.kind)} className="type-icon" aria-hidden="true" style={{ fontSize: size }}>{icon}</span>
+    : <TypeIcon kind={doc.kind} size={size} />;
+}
+
+export type TreeAction = 'backup' | 'rename' | 'move' | 'star' | 'trash';
 
 interface Props {
   nodes: DocumentNode[];
@@ -73,6 +80,7 @@ function TreeMenu({ node, position, close, action }: {
     <button role="menuitem" type="button" onClick={() => choose('star')}>
       <Star size={15} />{node.starredAt ? t('nav.unstar') : t('nav.star')}</button>
     <button role="menuitem" type="button" onClick={() => choose('move')}><FileSymlink size={15} />{t('files.movetodialog')}</button>
+    <button role="menuitem" type="button" onClick={() => choose('backup')}><Archive size={15} />{t('backup.title')}</button>
     <button role="menuitem" className="danger" type="button" onClick={() => choose('trash')}><Trash2 size={15} />{t('nav.trashaction')}</button>
   </div>;
 }
@@ -150,7 +158,7 @@ export function DocumentTree(props: Props) {
             <button className="tree-link" type="button" title={node.title} onPointerDown={event => start(event, node.id)}
               onClick={() => select(node)} onKeyDown={event => navigate(event, node)}
               aria-current={selected === node.id ? 'page' : undefined}>
-              <TypeIcon kind={node.kind} /><span>{node.title}</span>
+              <DocumentIcon doc={node} /><span>{splitTitleIcon(node.title).text}</span>
             </button>
             <div className="tree-actions">
               <button className="icon-button" type="button" aria-label={t('nav.actions', { name: node.title })} title={t('common.more')}

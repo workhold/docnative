@@ -15,12 +15,12 @@
 
 | 環境 | ファイル | インストール方法 |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-arm64.dmg) | DocNative を「アプリケーション」にドラッグします。 |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-x64.dmg) | DocNative を「アプリケーション」にドラッグします。 |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-win-x64.exe) | インストーラーを実行します。 |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-linux-x86_64.AppImage) | 実行権限を付けて起動します。 |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-arm64.dmg) | DocNative を「アプリケーション」にドラッグします。 |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-x64.dmg) | DocNative を「アプリケーション」にドラッグします。 |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-win-x64.exe) | インストーラーを実行します。 |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-linux-x86_64.AppImage) | 実行権限を付けて起動します。 |
 
-[v0.1.2](https://github.com/workhold/docnative/releases/tag/v0.1.2) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.2/SHA256SUMS.txt)
+[v0.1.3](https://github.com/workhold/docnative/releases/tag/v0.1.3) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.3/SHA256SUMS.txt)
 
 > バージョン 0.1.1 は新しいローカルライブラリを使用します。0.1.0 のライブラリは変更されず、データは引き継がれません。
 
@@ -58,7 +58,11 @@ macOS 版はアドホック署名を使用し、Apple の公証は受けてい�
 
 本文、画像、注釈で検索結果を絞り込めます。スペースで区切った語はすべて同じ結果に含まれる必要があります。デスクトップ版には英語と簡体字中国語の OCR データが付属し、初回からオフラインで使えます。ローカルに導入済みの Ollama 画像認識モデルで検索用の説明文も作成できます。
 
-文書、添付ファイル、お気に入り、注釈は端末のプロファイル内の IndexedDB に保存されます。ブラウザー版はプロファイルとオリジンごとに別のライブラリを使います。サイトデータを消去するとゴミ箱も含めて削除されます。自動同期、クラウドバックアップ、ブラウザー版からの自動移行はありません。バックアップするにはアプリを終了し、下記のフォルダー全体をコピーしてください。
+**リモート画像認識（任意）**。既定ではローカル OCR を使います。設定でリモートモデルを選び、OpenAI 互換 API または Ollama の URL、モデル名、必要に応じて API キーを入力します。ローカル OCR と併用できます。接続テストでは生成したサンプル画像だけを送信します。同意して保存すると、既存および新規文書の画像を指定したサービスに送信します。料金が発生する場合があります。リモートの API キーには HTTPS が必要です。ブラウザー版は CORS の許可が必要で、キーをメモリにのみ保持します。
+
+**クラウドバックアップ**。「ダウンロード」の横の雲をクリックし、同期フォルダーを選びます。アップロード状況は同期アプリで確認できます。Nutstore、123 Cloud Drive、Koofr などの WebDAV に直接送る場合は、既存フォルダーの HTTPS URL、アカウント、アプリパスワードを入力します。対象は文書ツリー全体または選択した枝で、毎時・毎日・毎週の設定ができます。保存後は雲で即時実行、矢印で設定変更ができます。起動中に実行し、未実行分は次回起動時に一度だけ補います。毎回作成される暗号化されていないファイルは「バックアップを読込」で復元できます。
+
+文書、添付ファイル、お気に入り、注釈は端末のプロファイル内の IndexedDB に保存されます。ブラウザー版はプロファイルとオリジンごとに別のライブラリを使います。サイトデータを消去するとゴミ箱も含めて削除されます。バックアップするにはアプリを終了し、下記のフォルダー全体をコピーしてください。
 
 | 環境 | DocNative |
 | --- | --- |

@@ -15,12 +15,12 @@
 
 | 平台 | 安裝檔 | 安裝方式 |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-arm64.dmg) | 將 DocNative 拖到「應用程式」。 |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-mac-x64.dmg) | 將 DocNative 拖到「應用程式」。 |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-win-x64.exe) | 執行安裝程式。 |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.2/DocNative-0.1.2-linux-x86_64.AppImage) | 賦予檔案執行權限後開啟。 |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-arm64.dmg) | 將 DocNative 拖到「應用程式」。 |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-x64.dmg) | 將 DocNative 拖到「應用程式」。 |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-win-x64.exe) | 執行安裝程式。 |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-linux-x86_64.AppImage) | 賦予檔案執行權限後開啟。 |
 
-[v0.1.2](https://github.com/workhold/docnative/releases/tag/v0.1.2) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.2/SHA256SUMS.txt)
+[v0.1.3](https://github.com/workhold/docnative/releases/tag/v0.1.3) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.3/SHA256SUMS.txt)
 
 > 0.1.1 版啟用新的本機文件庫，保留 0.1.0 的舊文件庫，不匯入舊資料。
 
@@ -58,7 +58,11 @@ macOS 版採用臨時簽章，未經 Apple 公證。Windows 安裝檔未簽署�
 
 依照內文、圖片或註解篩選結果。以空格分隔的關鍵字須出現在同一筆結果中。桌面版內建英文和簡體中文 OCR 資料，第一次啟動即可離線辨識。也能在設定中指定本機已安裝的 Ollama 視覺模型，產生可供搜尋的圖片描述。
 
-文件、附件、收藏和註解都存放在本機設定檔的 IndexedDB。瀏覽器預覽版依瀏覽器設定檔與網站位址分開儲存，清除網站資料也會清除該文件庫及資源回收筒。桌面版沒有自動同步、雲端備份或瀏覽器資料移轉功能。備份前請完全結束程式，再複製下方整個資料夾。
+**遠端視覺模型（選用）**。預設使用本機 OCR。在設定中選擇遠端視覺模型，可搭配本機 OCR。選擇 OpenAI 相容介面或 Ollama，填入模型名稱、服務網址及選用的 API 金鑰。測試連線只會送出一張自動產生的範例圖。勾選同意並儲存後，程式會將現有與新增文件中的圖片傳送至指定服務，可能產生費用。遠端金鑰需透過 HTTPS 傳送。網頁版需要服務端允許跨來源請求，金鑰只保留在記憶體中。
+
+**雲端備份**。按一下「下載」旁的雲朵，選擇網盤用戶端的同步資料夾，並在用戶端查看上傳進度。若要直接上傳至堅果雲、123 雲端硬碟、Koofr 或其他 WebDAV 服務，請填入現有資料夾的 HTTPS 位址、帳號及應用程式密碼。可選擇整棵文件樹或指定分支，設定每小時、每天或每週備份。儲存後按雲朵立即備份，按箭頭修改設定。應用程式開啟時會執行排程，錯過的備份會在下次開啟時補做一次。每次都會產生獨立的未加密檔案，可用「載入備份」還原。
+
+文件、附件、收藏和註解都存放在本機設定檔的 IndexedDB。瀏覽器預覽版依瀏覽器設定檔與網站位址分開儲存，清除網站資料也會清除該文件庫及資源回收筒。備份前請完全結束程式，再複製下方整個資料夾。
 
 | 平台 | DocNative |
 | --- | --- |

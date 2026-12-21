@@ -1,5 +1,5 @@
 import { sampleImage } from './profile';
-import { t, useLocale, languageTag } from '../i18n';
+import { t, useLocale } from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RichTextEditor, type EditorValue, type RichElement, type RichTextEditorHandle } from '@smartdoca/slate';
 import { renderKatex } from '@smartdoca/slate/katex';
@@ -8,25 +8,50 @@ import { Element, Node } from 'slate';
 import * as Y from 'yjs';
 import '@smartdoca/slate/style.css';
 import { assetBlob, type AssetClient } from '../assets';
-import { db, initializeContent } from '../db';
-import type { Annotation, DocumentNode } from '../model';
+import { commitContent, db, initializeContent } from '../db';
+import type { Annotation, ContentRecord, DocumentNode } from '../model';
 import { captureRichNote, isBlockAnchor, revealRichNote, richAnchorParts, RichBlockNotes, RichCodeNotes, RichNoteAction } from './rich-annotations';
 import { planRows } from '../samples';
 import { richParts } from './rich-index';
 import { RichToolbar } from './rich-toolbar';
 import { nativeTextMatches } from './text-matches';
 import { anchorsOf, type RuntimeProps } from './types';
+import { renameRich, renameStoredRich, richTitle, titleBlock } from './rich-title';
 
-const dateFormat = () => new Intl.DateTimeFormat(languageTag(), { month: 'long', day: 'numeric' });
+export async function renameStored(record: ContentRecord, title: string, migrating = false) {
+  if (record.state.kind !== 'rich') throw new Error(t('error.format'));
+  const ydoc = new Y.Doc();
+  const runtime = new YjsDocument(ydoc);
+  try {
+    const value = runtime.restore(record.state.checkpoint);
+    const first = value[0];
+    if (record.state.firstLineTitle || (first && 'type' in first && first.type === 'paragraph' && first.title === 'h1')) {
+      if (!migrating) renameStoredRich(runtime, title);
+    } else {
+      // Older documents displayed the title outside Slate. Keep their body intact.
+      runtime.acceptEditorValue(value, [titleBlock(title), ...value]);
+    }
+    return commitContent(record.id, record.revision, { kind: 'rich', firstLineTitle: true, checkpoint: Y.encodeStateAsUpdate(ydoc) },
+      richParts(runtime.getValue()), richTitle(runtime.getValue()), migrating);
+  } finally { runtime.destroy(); ydoc.destroy(); }
+}
 
 export async function prepare(doc: DocumentNode, assets: AssetClient) {
   const existing = await db.contents.get(doc.id);
-  if (existing) return existing;
+  if (existing) {
+    if (existing.state.kind !== 'rich') throw new Error(t('error.format'));
+    if (!existing.state.firstLineTitle) {
+      await renameStored(existing, doc.title, true);
+      return (await db.contents.get(doc.id))!;
+    }
+    return existing;
+  }
   const sample = doc.id === 'demo-plan';
   const paragraph = (id: string, text: string, title?: 'h2') =>
     ({ id, type: 'paragraph' as const, title, children: [{ text }] });
   const value: EditorValue = sample ? planRows.map(([id, text, title]) => paragraph(id, text, title))
     : [paragraph(crypto.randomUUID(), '')];
+  value.unshift(titleBlock(doc.title));
   if (sample) {
     const path = await sampleImage(assets);
     if (path) value.push({ id: 'sample-image', type: 'image', path, width: 634, children: [{ text: '' }] });
@@ -43,7 +68,7 @@ export async function prepare(doc: DocumentNode, assets: AssetClient) {
       anchor: { kind: 'rich', value: runtime.createCommentAnchor('gate', from, from + 'North Ridge'.length) },
       createdAt: Date.now(), updatedAt: Date.now(),
     } : undefined;
-    return await initializeContent(doc.id, { kind: 'rich', checkpoint: Y.encodeStateAsUpdate(ydoc) }, richParts(runtime.getValue()), annotation);
+    return await initializeContent(doc.id, { kind: 'rich', firstLineTitle: true, checkpoint: Y.encodeStateAsUpdate(ydoc) }, richParts(runtime.getValue()), annotation);
   } finally {
     runtime.destroy();
     ydoc.destroy();
@@ -71,9 +96,10 @@ export function Surface(props: RuntimeProps) {
     resolveUrl: assets.getUrl, resolveDownloadUrl: assets.getUrl,
   }), [assets]);
   useEffect(() => {
-    const unsubscribe = session.runtime.onLocalUpdate(() => onSave(
-      { kind: 'rich', checkpoint: Y.encodeStateAsUpdate(session.ydoc) }, richParts(session.runtime.getValue()),
-    ));
+    const unsubscribe = session.runtime.onLocalUpdate(() => {
+      const value = session.runtime.getValue();
+      onSave({ kind: 'rich', firstLineTitle: true, checkpoint: Y.encodeStateAsUpdate(session.ydoc) }, richParts(value), richTitle(value));
+    });
     return () => {
       unsubscribe();
       session.runtime.destroy();
@@ -84,6 +110,7 @@ export function Surface(props: RuntimeProps) {
     if (!handle) return;
     onReady({
       capture,
+      rename: title => renameRich(handle.editor, title),
       reveal: anchor => anchor.kind === 'rich' && revealRichNote(handle, anchor.value, session.runtime, session.commentAdapter.resolve),
       find: (target, query) => {
         if (target.kind !== 'block') return false;
@@ -142,9 +169,8 @@ export function Surface(props: RuntimeProps) {
 
   return <>
     <RichToolbar handle={handle} onError={onError} />
-    <div className="paper-heading"><h1>{doc.title}</h1><p>{t('state.edited', { date: dateFormat().format(doc.updatedAt) })}</p></div>
     <div ref={root} className="dn-rich-host">
-      <RichTextEditor headingFolding className="dn-rich-editor" locale={locale} colorMode={props.colorMode} initialValue={session.initialValue}
+      <RichTextEditor firstLineTitle headingFolding className="dn-rich-editor" locale={locale} colorMode={props.colorMode} initialValue={session.initialValue}
         ariaLabel={t('editor.rich')} placeholder={t('editor.placeholder')} formulaRenderer={renderKatex}
         collaboration={session.adapter} comments={comments} resources={resources} onReady={setHandle}
         onChange={() => setSelectionRevision(value => value + 1)} />
