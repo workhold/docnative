@@ -206,6 +206,8 @@ body { margin: 0; }
 .editor-stage:not(.editor-rich) > :first-child { width: 100%; height: 100%; min-height: 0; box-sizing: border-box; }
 .editor-rich { overflow: auto; }
 .dn-rich-host { position: relative; }
+/* Slate mounts these menus under body, outside the editor's color scheme. */
+body > :is(.sk-block-menu, .sk-slash-menu, .sk-table-picker-popover) { color-scheme: light dark; }
 .dn-rich-host [data-block-id] { scroll-margin-top: 55px; }
 .dn-code-marks { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .dn-code-marks span { position: absolute; border-bottom: 2px solid var(--ochre); }

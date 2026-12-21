@@ -1,0 +1,13 @@
+diff --git a/dist/index-FuYHdbdi.js b/dist/index-FuYHdbdi.js
+index 10964cff4ad055c4be9a54461e67c499ebdd9699..c7774e29fa83dc5d02d9bfa1fe4cd637a5b70f27 100644
+--- a/dist/index-FuYHdbdi.js
++++ b/dist/index-FuYHdbdi.js
+@@ -5594,7 +5594,7 @@ function gr({ element: e, children: t, attributes: r }) {
+       return;
+     }
+     const st = B.left >= ne + 14 ? B.left - ne - 10 : Math.min(window.innerWidth - ne - 8, B.right + 10), yt = B.top - 6 + qe <= window.innerHeight - 8 ? B.top - 6 : B.bottom - qe + 6;
+-    y({ left: st, top: yt });
++    y({ left: Math.max(8, st), top: Math.max(8, Math.min(yt, window.innerHeight - qe - 8)) });
+   }, []);
+   me(() => {
+     if (!d) return;

@@ -54,6 +54,8 @@ export function Tooltips() {
       }
       timer = window.setTimeout(() => {
         if (!anchor.isConnected || !anchor.getClientRects().length) return hide();
+        // The block menu can open during the hover delay. Keep the native title suppressed too.
+        if (anchor.matches('.sk-grip[aria-expanded="true"]')) return;
         const rect = anchor.getBoundingClientRect();
         bubble.textContent = text;
         bubble.showPopover();

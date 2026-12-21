@@ -59,6 +59,9 @@ overrides:
   '@leafer/watcher': 2.1.0
   '@leafer/web-core': 2.1.0
 
+patchedDependencies:
+  '@smartdoca/slate@0.4.41': 6246db30b6310a373252b124152ddd272b6edf07259833e98da8345cdaf2a5af
+
 importers:
 
   .:
@@ -74,7 +77,7 @@ importers:
         version: 0.2.24(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@smartdoca/slate':
         specifier: 0.4.41
-        version: 0.4.41(katex@0.18.10)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate-history@0.113.1(slate@0.118.1))(slate-react@0.118.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate@0.118.1))(slate@0.118.1)
+        version: 0.4.41(patch_hash=6246db30b6310a373252b124152ddd272b6edf07259833e98da8345cdaf2a5af)(katex@0.18.10)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate-history@0.113.1(slate@0.118.1))(slate-react@0.118.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate@0.118.1))(slate@0.118.1)
       '@smartdoca/slides':
         specifier: 0.3.0-alpha.8
         version: 0.3.0-alpha.8(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -6551,7 +6554,7 @@ snapshots:
       - '@types/react'
       - '@types/react-dom'
 
-  '@smartdoca/slate@0.4.41(katex@0.18.10)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate-history@0.113.1(slate@0.118.1))(slate-react@0.118.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate@0.118.1))(slate@0.118.1)':
+  '@smartdoca/slate@0.4.41(patch_hash=6246db30b6310a373252b124152ddd272b6edf07259833e98da8345cdaf2a5af)(katex@0.18.10)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate-history@0.113.1(slate@0.118.1))(slate-react@0.118.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate@0.118.1))(slate@0.118.1)':
     dependencies:
       '@antv/x6': 2.19.2
       '@antv/x6-plugin-clipboard': 2.1.6(@antv/x6@2.19.2)

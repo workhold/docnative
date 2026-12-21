@@ -15,12 +15,12 @@
 
 | 平台 | 安装包 | 安装方法 |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-arm64.dmg) | 将 DocNative 拖到“应用程序”。 |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-mac-x64.dmg) | 将 DocNative 拖到“应用程序”。 |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-win-x64.exe) | 运行安装程序。 |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.3/DocNative-0.1.3-linux-x86_64.AppImage) | 为文件添加可执行权限后打开。 |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.4/DocNative-0.1.4-mac-arm64.dmg) | 将 DocNative 拖到“应用程序”。 |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.4/DocNative-0.1.4-mac-x64.dmg) | 将 DocNative 拖到“应用程序”。 |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.4/DocNative-0.1.4-win-x64.exe) | 运行安装程序。 |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.4/DocNative-0.1.4-linux-x86_64.AppImage) | 为文件添加可执行权限后打开。 |
 
-[v0.1.3](https://github.com/workhold/docnative/releases/tag/v0.1.3) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.3/SHA256SUMS.txt)
+[v0.1.4](https://github.com/workhold/docnative/releases/tag/v0.1.4) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.4/SHA256SUMS.txt)
 
 > 0.1.1 版启用新的本地文档库，保留 0.1.0 的旧库，不导入旧数据。
 
