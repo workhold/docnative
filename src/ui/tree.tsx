@@ -1,6 +1,6 @@
 import { splitTitleIcon } from '../title';
 import { t } from '../i18n';
-import { Archive, ChevronDown, ChevronRight, Ellipsis, FileSymlink, FileText, FileCode2, Network, PencilLine, Plus, Presentation, Star, Table2, Trash2 } from 'lucide-react';
+import { Archive, ChevronDown, ChevronRight, Ellipsis, FileSymlink, FileText, FileCode2, History, Network, PencilLine, Plus, Presentation, Star, Table2, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTreeDrag } from './tree-drag';
 import { type Placement } from '../db';
@@ -18,7 +18,7 @@ export function DocumentIcon({ doc, size = 16 }: { doc: DocumentNode; size?: num
     : <TypeIcon kind={doc.kind} size={size} />;
 }
 
-export type TreeAction = 'backup' | 'rename' | 'move' | 'star' | 'trash';
+export type TreeAction = 'backup' | 'history' | 'rename' | 'move' | 'star' | 'trash';
 
 interface Props {
   nodes: DocumentNode[];
@@ -81,6 +81,7 @@ function TreeMenu({ node, position, close, action }: {
       <Star size={15} />{node.starredAt ? t('nav.unstar') : t('nav.star')}</button>
     <button role="menuitem" type="button" onClick={() => choose('move')}><FileSymlink size={15} />{t('files.movetodialog')}</button>
     <button role="menuitem" type="button" onClick={() => choose('backup')}><Archive size={15} />{t('backup.title')}</button>
+    <button role="menuitem" type="button" onClick={() => choose('history')}><History size={15} />{t('history.title')}</button>
     <button role="menuitem" className="danger" type="button" onClick={() => choose('trash')}><Trash2 size={15} />{t('nav.trashaction')}</button>
   </div>;
 }

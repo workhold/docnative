@@ -163,7 +163,8 @@ export function CloudPanel({ cloud, selection, count, children, close }: {
   }
 
   const timed = schedule.frequency === 'daily' || schedule.frequency === 'weekly';
-  const invalid = !count || (timed && !schedule.time) ||
+  // An empty library can still connect a drive to recover documents.
+  const invalid = (!count && (selection !== null || schedule.frequency !== 'off')) || (timed && !schedule.time) ||
     (provider === 'folder' ? !folder : !endpoint.trim() || !username.trim() || !(password || reuse));
   return <fieldset className="file-fields cloud-panel" disabled={busy || saving}
     onChange={() => { setChanged(true); setError(''); }}>
@@ -223,7 +224,7 @@ export function CloudPanel({ cloud, selection, count, children, close }: {
     <div className="dialog-actions">
       {config && <button type="button" className="dn-button danger" onClick={() => void submit('forget')}>{t('cloud.forget')}</button>}
       <button type="button" className="dn-button" disabled={invalid || !changed} onClick={() => void submit('save')}>{t('settings.save')}</button>
-      <button type="button" className="dn-button primary" disabled={invalid} onClick={() => void submit('now')}>
+      <button type="button" className="dn-button primary" disabled={invalid || !count} onClick={() => void submit('now')}>
         {busy || saving ? <LoaderCircle className="spinning" size={15} /> : <CloudUpload size={15} />}
         {t(changed ? 'cloud.savenow' : 'cloud.now')}
       </button>

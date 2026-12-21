@@ -181,8 +181,81 @@ test('索引升级能读取 Mermaid，保留文档版本、编辑时间及代码
   }
 });
 
-const { createBackup, restoreBackup } = await server.ssrLoadModule('/src/backup.ts');
+const { createBackup, restoreBackup, backupCatalog } = await server.ssrLoadModule('/src/backup.ts');
 const { assetIdFor } = await server.ssrLoadModule('/src/assets.ts');
+
+test('Existing documents keep their UUIDs, samples and trashed nodes gain stable identities', async () => {
+  await library.prepareLibrary();
+  const user = await createNode(null, 'rich', 'Same');
+  await trashBranch(user.id);
+  await db.nodes.toCollection().modify(node => { delete node.uuid; });
+  await db.settings.delete('documentUuids');
+  await library.prepareLibrary();
+  const nodes = await db.nodes.toArray();
+  assert.equal(nodes.length, 6);
+  assert.equal(new Set(nodes.map(n => n.uuid)).size, nodes.length);
+  assert.equal(nodes.find(n => n.trash).uuid, user.id);
+  for (const node of nodes) assert.match(node.uuid, /^[a-f0-9-]{36}$/);
+  await library.prepareLibrary();
+  assert.deepEqual(await db.nodes.toArray(), nodes);
+});
+
+test('One document restores without its parent, children or unrelated data and follows its UUID to another device', async () => {
+  const other = await createNode(null, 'markdown', 'Same');
+  const doc = await createNode(other.id, 'markdown', 'Same');
+  const child = await createNode(doc.id, 'markdown', 'Same');
+  for (const node of [other, doc, child]) {
+    const blob = new Blob([node.id]);
+    const asset = await assetIdFor(blob);
+    await db.assets.add({ id: asset, name: node.id, mimeType: 'text/plain', blob });
+    await initializeContent(node.id, { kind: 'markdown', checkpoint: new TextEncoder().encode(asset) },
+      [{ label: 'Text', text: node.id }]);
+    await db.annotations.add({ id: node.id, docId: node.id, anchor: { kind: 'markdown', value: { from: 1 } },
+      body: node.id, quote: 'note', createdAt: 1, updatedAt: 1 });
+  }
+  const file = await createBackup(null);
+  const catalog = await backupCatalog(file.stream());
+  assert.deepEqual(catalog.map(n => n.uuid), [other.uuid, doc.uuid, child.uuid]);
+  for (const table of db.tables) await table.clear();
+  const target = await createNode(null, 'rich', 'Destination');
+  await assert.rejects(restoreBackup(file, target.id, { id: doc.id, uuid: other.uuid }));
+  assert.equal(await db.nodes.count(), 1);
+  const restored = await restoreBackup(file, target.id, catalog[1]);
+  assert.equal(restored.length, 1);
+  const [copy] = restored;
+  assert.equal(copy.parentId, target.id);
+  assert.notEqual(copy.id, doc.id);
+  assert.equal(copy.uuid, doc.uuid);
+  assert.deepEqual(await db.contents.toCollection().primaryKeys(), [copy.id]);
+  assert.deepEqual(await db.searchIndex.toArray(), [{ id: copy.id, parts: [{ label: 'Text', text: doc.id }] }]);
+  assert.deepEqual((await db.annotations.toArray()).map(n => [n.docId, n.body]), [[copy.id, doc.id]]);
+  assert.deepEqual((await db.assets.toArray()).map(a => a.name), [doc.id]);
+  await moveNode(copy.id, null, 'inside');
+  await db.nodes.update(copy.id, { title: 'Renamed' });
+  const next = await createBackup(new Set([copy.id]));
+  const [entry] = await backupCatalog(next.stream());
+  assert.equal(entry.uuid, doc.uuid);
+  assert.equal(entry.title, 'Renamed');
+  const [another] = await restoreBackup(file, null, catalog[1]);
+  assert.notEqual(another.uuid, copy.uuid);
+  assert.equal((await db.nodes.get(copy.id)).title, 'Renamed');
+});
+
+test('Reading an older archive uses the original UUID. A damaged stream never restores from the catalog alone', async () => {
+  const node = await createNode(null, 'rich', 'Legacy');
+  const archive = await createBackup(null);
+  const raw = await new Response(archive.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  const manifest = JSON.parse(raw);
+  delete manifest[0].nodes[0].uuid;
+  const file = await new Response(new Blob([JSON.stringify(manifest) + '\n']).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+  const [entry] = await backupCatalog(file.stream());
+  assert.equal(entry.uuid, node.id);
+  await db.nodes.clear();
+  await assert.rejects(restoreBackup(file.slice(0, -2), null, entry));
+  assert.equal(await db.nodes.count(), 0);
+  const [copy] = await restoreBackup(file, null, entry);
+  assert.equal(copy.uuid, node.id);
+});
 
 test('Subtree backups deduplicate overlapping selections and restore independent copies under a destination', async () => {
   const parent = await createNode(null, 'rich', 'Parent');

@@ -1,11 +1,11 @@
 import { t } from './i18n';
 import Dexie, { type EntityTable } from 'dexie';
 import {
-  byTreeOrder, defaultImageSettings, documentPath, editorKinds, typeLabel, type Annotation, type AssetRecord,
+  byTreeOrder, defaultImageSettings, documentPath, documentUuid, editorKinds, typeLabel, type Annotation, type AssetRecord,
   type ContentRecord, type DocumentNode, type DocumentState, type ImageSettings, type EditorKind, type SearchPart,
 } from './model';
 
-type Preference = { id: 'initialized' | 'richIndexV2'; value: true } | { id: 'images'; value: ImageSettings }
+type Preference = { id: 'initialized' | 'richIndexV2' | 'documentUuids'; value: true } | { id: 'images'; value: ImageSettings }
   | { id: 'cloud'; value: import('./cloud').CloudBackup };
 type LocalDatabase = Dexie & {
   nodes: EntityTable<DocumentNode, 'id'>;
@@ -24,6 +24,10 @@ db.version(1).stores({
 
 export async function prepareLibrary() {
   await db.transaction('rw', db.nodes, db.settings, async () => {
+    if (!await db.settings.get('documentUuids')) {
+      await db.nodes.filter(node => !node.uuid).modify(node => { node.uuid = documentUuid(node.id); });
+      await db.settings.put({ id: 'documentUuids', value: true });
+    }
     if (await db.settings.get('initialized')) return;
     const now = Date.now();
     const samples: Array<[string, string | null, EditorKind, string]> = [
@@ -34,7 +38,7 @@ export async function prepareLibrary() {
       ['demo-brief', null, 'slides', 'Trip briefing'],
     ];
     await db.nodes.bulkAdd(samples.map(([id, parentId, kind, title], order) => ({
-      id, parentId, kind, title, order, createdAt: now, updatedAt: now,
+      id, uuid: documentUuid(id), parentId, kind, title, order, createdAt: now, updatedAt: now,
       starredAt: id === 'demo-plan' || id === 'demo-setup' ? now : 0,
     })));
     await db.settings.add({ id: 'initialized', value: true });
@@ -73,7 +77,7 @@ export async function createNode(parentId: string | null, kind: EditorKind, titl
     }
     const now = Date.now();
     const node: DocumentNode = {
-      id, parentId, kind, title: name, order: (siblings.at(-1)?.order ?? -1) + 1,
+      id, uuid: documentUuid(id), parentId, kind, title: name, order: (siblings.at(-1)?.order ?? -1) + 1,
       createdAt: now, updatedAt: now, starredAt: 0,
     };
     await db.nodes.add(node);

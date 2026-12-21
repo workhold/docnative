@@ -62,6 +62,8 @@ Filtrez les résultats par texte, image ou note. Les mots séparés par des espa
 
 **Sauvegarde en ligne.** Cliquez sur le nuage à côté de **Télécharger**. Choisissez un dossier synchronisé et vérifiez l’envoi dans le client de synchronisation. Pour envoyer directement vers Nutstore, 123 Cloud Drive, Koofr ou un autre service WebDAV, indiquez l’URL HTTPS du dossier existant, le compte et le mot de passe d’application. Sélectionnez toute l’arborescence ou certaines branches. Le nuage lance la sauvegarde et la flèche permet de modifier la fréquence horaire, quotidienne ou hebdomadaire. L’application ouverte exécute les sauvegardes et rattrape les échéances manquées une seule fois au prochain lancement. Chaque fichier distinct et non chiffré peut être restauré avec **Charger une sauvegarde**.
 
+Ouvrez **Historique cloud** dans le menu du document pour choisir une date de sauvegarde et une destination. Recherchez par titre ou UUID, par lots de 12 sauvegardes. Gardez les noms de fichiers d’origine. **Charger une sauvegarde** permet de restaurer tout le contenu ou un seul document sans ses enfants. L’UUID reste le même après un déplacement, un changement de titre ou une première restauration dans une autre bibliothèque. Si cet UUID existe déjà, la copie reçoit un nouvel UUID et l’original reste intact.
+
 Les documents, pièces jointes, favoris et notes sont stockés dans IndexedDB dans le profil de l’application. La version Web dispose d’une bibliothèque distincte par profil de navigateur et par origine. Effacer les données du site supprime aussi sa bibliothèque et sa corbeille. Pour créer une sauvegarde, quittez l’application et copiez le dossier complet indiqué ci-dessous.
 
 | Système | DocNative |

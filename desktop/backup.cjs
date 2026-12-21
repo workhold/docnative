@@ -1,6 +1,7 @@
 const { randomUUID } = require('node:crypto');
-const { openAsBlob } = require('node:fs');
-const { mkdir, open, readFile, rename, rm, writeFile } = require('node:fs/promises');
+const { constants, openAsBlob } = require('node:fs');
+const { lstat, mkdir, open, readdir, readFile, rename, rm, writeFile } = require('node:fs/promises');
+const { Readable } = require('node:stream');
 const path = require('node:path');
 
 function installBackup({ ipcMain, dialog, safeStorage, origin, getWindow, userData, api }) {
@@ -41,6 +42,90 @@ function installBackup({ ipcMain, dialog, safeStorage, origin, getWindow, userDa
     } catch { return null; }
   });
 
+  async function directoryFor(target) {
+    if (target?.kind !== 'folder' || !validId(target.id)) throw Error('folder');
+    return readFile(path.join(grants, target.id), 'utf8');
+  }
+
+  async function secretFor(target) {
+    try {
+      if (target.kind !== 'dav') throw Error('secret');
+      const scope = api.davScope(target);
+      let secret = target.secret;
+      if (target.sealed) {
+        const data = await safeStorage.decryptStringAsync(Buffer.from(target.sealed, 'base64'));
+        const saved = JSON.parse(data.result);
+        if (saved.scope !== scope) throw Error('secret');
+        secret = saved.secret;
+      }
+      if (typeof secret === 'string' && secret) return secret;
+    } catch { /* Do not expose OS credential errors to the renderer. */ }
+    throw Error('secret');
+  }
+
+  function readError(target, error) {
+    if (target?.kind === 'folder') return { error: 'folder' };
+    return { error: ['auth', 'secret'].includes(error?.message) ? error.message : 'network' };
+  }
+
+  ipcMain.handle('docnative:backup-list', async (event, target) => {
+    if (!trusted(event)) return { error: 'network' };
+    try {
+      if (target.kind === 'dav') return await api.listDav(target, await secretFor(target), AbortSignal.timeout(30000));
+      const entries = await readdir(await directoryFor(target), { withFileTypes: true });
+      return { names: entries.filter(entry => entry.isFile() && Number.isFinite(api.backupTime(entry.name))).map(entry => entry.name) };
+    } catch (error) { return readError(target, error); }
+  });
+
+  // The renderer normally only needs the tree at the beginning of each gzip.
+  // Pull chunks on demand, closing the underlying file/request after a preview.
+  const reads = new Map();
+  function stopRead(id) {
+    const job = reads.get(id);
+    if (!job) return;
+    reads.delete(id);
+    job.sender.off('destroyed', job.stop);
+    clearTimeout(job.timer);
+    job.controller.abort();
+    void job.reader?.cancel().catch(() => {});
+  }
+  ipcMain.handle('docnative:backup-stop', (event, id) => {
+    if (trusted(event)) stopRead(id);
+  });
+  ipcMain.handle('docnative:backup-read', async (event, id, target, filename) => {
+    if (!trusted(event) || !validId(id)) return { error: 'network' };
+    let job = reads.get(id);
+    if (job?.busy || (job && target) || (!job && (!target || reads.size >= 3 ||
+        typeof filename !== 'string' || !Number.isFinite(api.backupTime(filename))))) return { error: 'network' };
+    if (!job) {
+      const stop = () => stopRead(id);
+      job = { target, sender: event.sender, stop, controller: new AbortController(), timer: setTimeout(stop, 15 * 60_000) };
+      reads.set(id, job);
+      job.sender.once('destroyed', stop);
+    }
+    job.busy = true;
+    try {
+      if (!job.reader) {
+        const signal = job.controller.signal;
+        if (target.kind === 'dav') {
+          job.reader = (await api.readDav(target, await secretFor(target), filename, signal)).getReader();
+        } else {
+          const file = path.join(await directoryFor(target), filename);
+          if (!(await lstat(file)).isFile()) throw Error('folder');
+          const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
+          job.reader = Readable.toWeb(handle.createReadStream({ signal }), { strategy: { highWaterMark: 1 } }).getReader();
+        }
+        signal.throwIfAborted();
+      }
+      const { done, value } = await job.reader.read();
+      if (done) stopRead(id);
+      return { bytes: done ? null : value };
+    } catch (error) {
+      stopRead(id);
+      return readError(job.target, error);
+    } finally { job.busy = false; }
+  });
+
   // One bounded transfer at a time. Large archives cross IPC in chunks and
   // never appear under a restorable filename until the last byte is written.
   let active;
@@ -63,18 +148,9 @@ function installBackup({ ipcMain, dialog, safeStorage, origin, getWindow, userDa
     try {
       let directory;
       if (target.kind === 'folder' && validId(target.id)) {
-        directory = await readFile(path.join(grants, target.id), 'utf8');
+        directory = await directoryFor(target);
       } else if (target.kind === 'dav') {
-        const scope = api.davScope(target);
-        let secret = target.secret;
-        if (target.sealed) {
-          const data = await safeStorage.decryptStringAsync(Buffer.from(target.sealed, 'base64'));
-          const saved = JSON.parse(data.result);
-          if (saved.scope !== scope) throw Error('secret');
-          secret = saved.secret;
-        }
-        if (typeof secret !== 'string' || !secret) throw Error('secret');
-        job.dav = { account: target, secret };
+        job.dav = { account: target, secret: await secretFor(target) };
         await cleanup;
       } else throw Error('folder');
       job.filename = api.backupFilename();

@@ -482,12 +482,24 @@ body { margin: 0; }
 .dn-app-shell .cloud-button .cloud-options { margin-left: -3px; width: 18px; }
 .cloud-options[data-error="true"]::after { content: ""; position: absolute; width: 6px; height: 6px; transform: translate(4px, -9px); border-radius: 50%; background: var(--error); }
 .dn-dialog:has(.backup-fields) { width: min(470px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
-.backup-fields .segmented button { font-size: 12px; padding: 8px 5px; text-align: center; }
+.backup-fields .segmented button { min-width: 0; overflow-wrap: anywhere; font-size: 12px; padding: 8px 5px; text-align: center; }
 .backup-fields .segmented svg, .cloud-folder svg, .cloud-status svg { flex: none; }
 .backup-fields .segmented button[aria-pressed="true"] { cursor: default; }
 .cloud-fields { max-height: calc(100dvh - 230px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px; margin: 0 -10px; }
 .cloud-fields > .dn-field:first-child { margin-top: 0; }
 .cloud-fields .backup-hint { font-size: 12px; margin: 7px 0; }
+.restore-fields .backup-list { max-height: min(22vh, 210px); }
+.restore-fields .backup-list span.type-icon { min-width: auto; }
+.history-heading, .history-status { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
+.history-heading strong { overflow-wrap: anywhere; }
+.history-heading button, .history-heading svg { flex: none; }
+.history-status { color: var(--muted); font-size: 12px; }
+.history-status span { flex: 1; }
+.dn-dialog .history-results button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; font-size: 13px; text-align: start; color: inherit; background: none; border: none; cursor: pointer; }
+.dn-dialog .history-results button:hover { background: var(--hover); }
+.history-results button span:not(.type-icon) { flex: 1; }
+.history-results small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+.history-results label:has(:checked) { background: var(--active); color: var(--green); }
 .dn-app-shell .cloud-panel .cloud-folder { width: 100%; justify-content: flex-start; padding: 8px 10px; border: 1px dashed var(--line); color: var(--green); }
 .cloud-folder span { overflow-wrap: anywhere; }
 .cloud-scope { margin-top: 14px; padding: 11px 0; border-block: 1px solid var(--line); font-size: 13px; }

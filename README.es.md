@@ -62,6 +62,8 @@ Filtra por texto, imágenes o notas. Las palabras separadas por espacios deben a
 
 **Copias en la nube.** Pulsa la nube junto a **Descargar**. Elige una carpeta sincronizada y comprueba la subida en la aplicación del servicio. Para subir directamente a Nutstore, 123 Cloud Drive, Koofr u otro servicio WebDAV, introduce la URL HTTPS de una carpeta existente, la cuenta y la contraseña de aplicación. Elige el árbol completo o algunas ramas. Pulsa la nube para crear una copia al instante o la flecha para programarla cada hora, día o semana. La aplicación ejecuta las tareas mientras está abierta y al volver a abrirla recupera las pendientes con una sola copia. Cada archivo se guarda por separado sin cifrar y se restaura con **Cargar copia**.
 
+Abre **Historial en la nube** en el menú del documento para elegir una fecha de copia y un destino. Busca por título o UUID en grupos de 12 copias, desde la más reciente. Conserva los nombres de archivo originales. **Cargar copia** permite restaurar todo o un solo documento sin sus descendientes. El UUID se conserva al cambiar el título, mover el documento o restaurarlo por primera vez en otra biblioteca. Si ese UUID ya existe, la copia recibe uno nuevo y el original permanece intacto.
+
 Los documentos, adjuntos, favoritos y notas se guardan en IndexedDB en el perfil local de la aplicación. La versión web usa una biblioteca independiente por perfil del navegador y origen. Al borrar los datos del sitio también se eliminan esa biblioteca y su papelera. Para hacer una copia de seguridad, cierra la aplicación y copia la carpeta completa que se indica a continuación.
 
 | Sistema | DocNative |

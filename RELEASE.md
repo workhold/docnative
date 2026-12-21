@@ -1,8 +1,11 @@
-## Cloud backups, file imports and image search
+## Cloud backups, document history and single-document recovery
 
 - Click the cloud beside **Download** to back up your entire document tree or selected branches. Choose a synced folder or upload directly to Nutstore, 123 Cloud Drive, Koofr or another WebDAV service. For synced folders, check the upload status in your drive app.
 - Back up on demand, hourly, daily or weekly. DocNative runs scheduled backups while open and catches up once after a missed period.
-- Restore a `.docnative.gz` file as new copies under the location you choose. Backups are unencrypted and include documents, local attachments, stars and saved notes. Trash and app settings are excluded.
+- Open **Cloud history** from a document menu to see its backups, including earlier titles. Search by title or UUID in **Backup and restore** to find documents missing from this device. History reads the configured folder or WebDAV collection in batches.
+- Restore just one document from a cloud snapshot or a local `.docnative.gz` file. Choose a destination without copying descendants or overwriting existing work. You can also restore the entire local archive.
+- A document keeps its UUID when first restored on another device. If the library already has that UUID, the new copy gets its own history.
+- Backups are unencrypted and include documents, local attachments, stars and saved notes. Trash and app settings are excluded.
 - Import Office files, Markdown, PDFs and images from the new document dialog. Rich text and Markdown titles now follow the first line.
 - Use local OCR by default or opt in to image descriptions from an OpenAI-compatible or Ollama service. Enabling a remote service sends existing and new document images to that service.
 

@@ -18,7 +18,9 @@ export const typeLabel = (kind: EditorKind) => ({
 })[kind];
 
 export interface DocumentNode {
+  // id is the local tree key. uuid follows the document across libraries.
   id: string;
+  uuid: string;
   parentId: string | null;
   order: number;
   kind: EditorKind;
@@ -27,6 +29,14 @@ export interface DocumentNode {
   updatedAt: number;
   starredAt: number;
   trash?: { rootId: string; at: number };
+}
+
+export function isDocumentUuid(value: unknown): value is string {
+  return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
+}
+
+export function documentUuid(id: string) {
+  return isDocumentUuid(id) ? id : crypto.randomUUID();
 }
 
 export type Anchor =

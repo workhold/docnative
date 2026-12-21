@@ -114,18 +114,22 @@ async function writeFolder(folder: Folder, blob: Blob): Promise<UploadFailure | 
   } catch { return 'folder'; }
 }
 
-export async function sendBackup(target: Destination, blob: Blob): Promise<UploadFailure | null> {
-  if (target.provider === 'folder') return writeFolder(target.folder, blob);
+export function davConnection(target: DavTarget) {
   const { endpoint, username, credential } = target;
   const account = { endpoint, username };
-  if ('sealed' in credential) {
-    if (!window.docnative) return 'secret';
-    return writeDesktop({ kind: 'dav', ...account, sealed: credential.sealed }, blob);
-  }
+  if ('sealed' in credential) return window.docnative ? { kind: 'dav' as const, ...account, sealed: credential.sealed } : null;
   const stored = sessionPasswords.get(credential.session);
-  if (!stored || stored.scope !== davScope(account)) return 'secret';
-  if (window.docnative) return writeDesktop({ kind: 'dav', ...account, secret: stored.secret }, blob);
-  return putBackup(account, stored.secret, backupFilename(), blob, AbortSignal.timeout(15 * 60_000));
+  if (!stored || stored.scope !== davScope(account)) return null;
+  return { kind: 'dav' as const, ...account, secret: stored.secret };
+}
+
+export async function sendBackup(target: Destination, blob: Blob): Promise<UploadFailure | null> {
+  if (target.provider === 'folder') return writeFolder(target.folder, blob);
+  const connection = davConnection(target);
+  if (!connection) return 'secret';
+  if (window.docnative) return writeDesktop(connection, blob);
+  if (!('secret' in connection)) return 'secret';
+  return putBackup(connection, connection.secret, backupFilename(), blob, AbortSignal.timeout(15 * 60_000));
 }
 
 export async function loadCloud() {

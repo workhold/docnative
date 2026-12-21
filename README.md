@@ -71,11 +71,15 @@ Complex Office and PDF layouts may change. External Markdown resources are not d
 
 Open **Backup and restore** from the tree header or a document menu. Back up the entire tree or select branches. Each selection includes all descendants. The unencrypted `.docnative.gz` file contains documents, local attachments, stars and saved notes. Trash and app settings are excluded. The uncompressed size limit is 1 GiB.
 
-Choose **Load backup**, select the file and choose the top level or a parent document. Each restore adds new local copies and leaves existing documents intact.
+Choose **Load backup** and open the file. Select the entire archive or one document without its descendants. Choose the top level or a parent document. Restoring adds new local copies and leaves existing documents intact.
 
 **Cloud backup.** Click the cloud beside **Download**. Select a folder already synced by Baidu Netdisk, Alipan, OneDrive, Google Drive, Dropbox or iCloud Drive. Check upload status in that app. For direct uploads, use Nutstore, 123 Cloud Drive, Koofr or another WebDAV service with an existing HTTPS folder URL, account and app password. The desktop app uses system credential storage where available. Browser passwords last for the session and the server must allow CORS.
 
-Save a selection and choose manual, hourly, daily or weekly backups. Click the cloud to back up immediately or its arrow to change the rule. The app creates a separate file each time. It runs schedules while open and catches up once after a missed period. Download a file from the drive and use **Load backup** to restore it.
+Save a selection and choose manual, hourly, daily or weekly backups. Click the cloud to back up immediately or its arrow to change the rule. The app creates a separate file each time. It runs schedules while open and catches up once after a missed period.
+
+Open **Cloud history** from a document menu to pick a backup time and restore just that document. For a missing document, use **Backup and restore** → **Cloud history** to search by title or UUID. The app checks 12 backups at a time, newest first, in the configured folder. Keep the original filenames. Synced folders reflect the files available on this device. WebDAV needs directory listing and read access.
+
+The document UUID survives renames, moves and the first restore into a different library. If the UUID already exists locally, including in Trash, the restored copy gets a new UUID and independent history. History records backup snapshots. Edits between backups are not synced.
 
 ## Search and storage
 

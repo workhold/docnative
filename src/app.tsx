@@ -41,7 +41,7 @@ function RenameForm({ doc, close, rename }: { doc: DocumentNode; close(): void; 
 
 type View = 'tree' | 'favorites' | 'notes' | 'trash';
 type Modal = { kind: 'create'; parent?: DocumentNode } | { kind: 'move' | 'rename' | 'trash'; doc: DocumentNode }
-  | { kind: 'backup'; doc?: DocumentNode; cloud?: boolean } | { kind: 'settings' } | { kind: 'image'; id: string };
+  | { kind: 'backup'; doc?: DocumentNode; cloud?: boolean; history?: boolean } | { kind: 'settings' } | { kind: 'image'; id: string };
 
 const emptyNodes: DocumentNode[] = [];
 const emptyNotes: Annotation[] = [];
@@ -578,6 +578,7 @@ export function App() {
             select={item => void open(item)} create={parent => setModal({ kind: 'create', parent })}
             action={(kind, doc) => {
               if (kind === 'star') void toggleFavorite(doc.id).catch(reportError);
+              else if (kind === 'history') setModal({ kind: 'backup', doc, history: true });
               else setModal({ kind, doc });
             }}
             move={(id, target, placement) => void arrange(id, target, placement).catch(reportError)} />
@@ -629,7 +630,7 @@ export function App() {
     <EditorDropdowns />
     <Tooltips />
     {modal?.kind === 'backup' && <BackupDialog nodes={nodes} initial={modal.doc} close={closeModal}
-      cloud={cloud} startCloud={modal.cloud} flush={flush} restored={items => {
+      cloud={cloud} startCloud={modal.cloud} startHistory={modal.history} flush={flush} restored={items => {
         closeModal();
         pickView('tree');
         setOpen(items.flatMap(item => item.parentId ? [item.parentId] : []));
