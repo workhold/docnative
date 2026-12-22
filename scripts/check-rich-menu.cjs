@@ -26,7 +26,7 @@ async function inspectMenu() {
   hover(menu.querySelector('.sk-insert-trigger'));
   await wait(100);
   const submenu = document.querySelector('.sk-insert-submenu');
-  return {
+  const menuStyle = {
     visible: top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth,
     tooltip,
     background: getComputedStyle(menu).backgroundColor,
@@ -34,6 +34,17 @@ async function inspectMenu() {
     active: color('.is-active svg'),
     danger: color('.is-danger svg'),
     iconColors: new Set(Array.from(submenu.querySelectorAll('[data-block-kind]'), icon => getComputedStyle(icon).color)).size,
+  };
+  document.querySelector('.sk-media-preview-button').click();
+  await wait(100);
+  const viewer = document.querySelector('.sk-media-lightbox');
+  const appStyle = getComputedStyle(document.querySelector('.dn-app-shell'));
+  return {
+    ...menuStyle,
+    paper: appStyle.backgroundColor,
+    ink: appStyle.color,
+    preview: getComputedStyle(viewer).backgroundColor,
+    previewControl: getComputedStyle(viewer.querySelector('button')).color,
   };
 }
 
@@ -51,6 +62,9 @@ app.whenReady().then(async () => {
     assert.equal(result.background, result.submenuBackground);
     assert.notEqual(result.active, result.danger);
     assert.ok(result.iconColors >= 3);
+    assert.match(result.preview, /^rgb\(/);
+    assert.equal(result.preview, result.paper);
+    assert.equal(result.previewControl, result.ink);
     backgrounds.add(result.background);
     win.destroy();
   }

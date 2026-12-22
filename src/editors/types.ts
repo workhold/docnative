@@ -11,6 +11,7 @@ export interface RuntimeProps {
   activeNote?: string;
   onCreateNote(target: AnnotationTarget): void;
   onNoteClick(...ids: string[]): void;
+  onPreviewImage(id: string): void;
   onSave(state: DocumentState, parts: SearchPart[], title?: string): void;
   onReady(port: EditorPort | null): void;
   onError(error: unknown): void;

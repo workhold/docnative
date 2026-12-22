@@ -15,12 +15,12 @@
 
 | 環境 | ファイル | インストール方法 |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.4/DocNative-0.1.4-mac-arm64.dmg) | DocNative を「アプリケーション」にドラッグします。 |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.4/DocNative-0.1.4-mac-x64.dmg) | DocNative を「アプリケーション」にドラッグします。 |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.4/DocNative-0.1.4-win-x64.exe) | インストーラーを実行します。 |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.4/DocNative-0.1.4-linux-x86_64.AppImage) | 実行権限を付けて起動します。 |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.5/DocNative-0.1.5-mac-arm64.dmg) | DocNative を「アプリケーション」にドラッグします。 |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.5/DocNative-0.1.5-mac-x64.dmg) | DocNative を「アプリケーション」にドラッグします。 |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.5/DocNative-0.1.5-win-x64.exe) | インストーラーを実行します。 |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.5/DocNative-0.1.5-linux-x86_64.AppImage) | 実行権限を付けて起動します。 |
 
-[v0.1.4](https://github.com/workhold/docnative/releases/tag/v0.1.4) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.4/SHA256SUMS.txt)
+[v0.1.5](https://github.com/workhold/docnative/releases/tag/v0.1.5) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.5/SHA256SUMS.txt)
 
 > バージョン 0.1.1 は新しいローカルライブラリを使用します。0.1.0 のライブラリは変更されず、データは引き継がれません。
 

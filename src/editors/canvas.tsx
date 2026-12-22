@@ -1,7 +1,7 @@
 import { t, useLocale } from '../i18n';
 import { MessageSquare } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CanvasEditor, type CanvasEditorRef, type CanvasElement, type CanvasSelectionAction, type CanvasValue } from '@smartdoca/canvas';
+import { CanvasEditor, type CanvasEditorRef, type CanvasElement, type CanvasResource, type CanvasSelectionAction, type CanvasValue } from '@smartdoca/canvas';
 import { CanvasModel } from '@smartdoca/canvas/model';
 import '@smartdoca/canvas/style.css';
 import { flowText, itinerary } from '../samples';
@@ -55,7 +55,10 @@ export async function prepare(doc: DocumentNode) {
 
 export function Surface(props: RuntimeProps) {
   const locale = useLocale();
-  const { doc, state, assets, onReady, onSave, onNoteClick, onCreateNote, onError } = props;
+  const { doc, state, assets, onReady, onSave, onNoteClick, onCreateNote, onError, onPreviewImage } = props;
+  const preview = useCallback((resource: CanvasResource) => {
+    if (resource.kind === 'image' && isLocalAsset(resource.path)) onPreviewImage(resource.path);
+  }, [onPreviewImage]);
   const ref = useRef<CanvasEditorRef>(null);
   const [model] = useState(() => {
     if (state.kind !== 'canvas') throw new Error(t('error.format'));
@@ -118,7 +121,7 @@ export function Surface(props: RuntimeProps) {
     return () => onReady(null);
   }, [doc.title, onReady, capture, locale]);
   return <CanvasEditor ref={ref} colorMode={props.colorMode} locale={locale} autoSave={false} hostManaged mode="edit" showHeader={false}
-    model={model} resources={resources} selectionActions={selectionActions}
+    model={model} resources={resources} selectionActions={selectionActions} onResourcePreview={preview}
     anchors={props.notesOpen ? markers : []} activeAnchorId={props.activeNote}
     onAnchorClick={event => {
       const ids = markers.filter(marker => model.resolveAnchor(marker.anchor).elementIds.some(id => event.elementIds.includes(id)));

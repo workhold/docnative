@@ -33,6 +33,7 @@ interface Props {
   onError(error: unknown): void;
   onCreateNote(target: AnnotationTarget): void;
   onNoteClick(...ids: string[]): void;
+  onPreviewImage(id: string): void;
   onJumpResult(request: Jump, ok: boolean): void;
 }
 
@@ -197,6 +198,7 @@ export const EditorPane = memo(function EditorPane(props: Props) {
     {port && props.actionSlot && createPortal(<EditorControls port={port} updatedAt={doc.updatedAt} onError={onError} />, props.actionSlot)}
     <Surface doc={doc} state={loaded.record.state} assets={loaded.assets}
       notes={props.notes} notesOpen={props.notesOpen} activeNote={props.activeNote} colorMode={props.colorMode}
-      onReady={setPort} onSave={save} onError={onError} onCreateNote={props.onCreateNote} onNoteClick={props.onNoteClick} />
+      onReady={setPort} onSave={save} onError={onError} onCreateNote={props.onCreateNote} onNoteClick={props.onNoteClick}
+      onPreviewImage={props.onPreviewImage} />
   </SurfaceBoundary>;
 });

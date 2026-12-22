@@ -1,16 +1,17 @@
-## Rich text block menus
+## Image previews follow the app theme
 
-- The block menu now has an opaque background over the sidebar. Selected controls, destructive actions and insert icons use the editor’s colors in light and dark mode.
-- The menu stays within the window when there is little space above or below the block. The handle tooltip stays out of the way while the menu is open.
+- Images in rich text, Markdown, spreadsheets and slides now open on an opaque background that follows DocNative’s light or dark appearance. Preview controls and captions update when the theme changes.
+- Click a selected image on a canvas to open the same themed preview used by library search. Press Escape to return to the canvas.
+- Previewing an image leaves the original file and its colors unchanged.
 
 ## Choose a download
 
 | System | File |
 | --- | --- |
-| macOS · Apple silicon | `DocNative-0.1.4-mac-arm64.dmg` |
-| macOS · Intel | `DocNative-0.1.4-mac-x64.dmg` |
-| Windows · x64 | `DocNative-0.1.4-win-x64.exe` |
-| Linux · x64 | `DocNative-0.1.4-linux-x86_64.AppImage` |
+| macOS · Apple silicon | `DocNative-0.1.5-mac-arm64.dmg` |
+| macOS · Intel | `DocNative-0.1.5-mac-x64.dmg` |
+| Windows · x64 | `DocNative-0.1.5-win-x64.exe` |
+| Linux · x64 | `DocNative-0.1.5-linux-x86_64.AppImage` |
 
 On macOS, drag DocNative into Applications. On Windows, run the installer. On Linux, make the AppImage executable before launching it.
 

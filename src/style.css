@@ -6,9 +6,10 @@
   background: #fcfdf9;
 }
 
-body { margin: 0; }
-
-.dn-app-shell {
+/* Editor menus and image viewers mount directly under body, outside the app grid. */
+body {
+  margin: 0;
+  color-scheme: light;
   --paper: #fffefa;
   --sidebar: #f3f5f0;
   --line: #dce4da;
@@ -24,6 +25,9 @@ body { margin: 0; }
   --violet: #775b8e;
   --error: #933c30;
   --shadow: 0 18px 55px #182b2229;
+}
+
+.dn-app-shell {
   display: grid;
   grid-template-columns: min(var(--sidebar-width, 268px), 40vw) minmax(0, 1fr);
   height: 100dvh;
@@ -32,7 +36,7 @@ body { margin: 0; }
   color: var(--ink);
 }
 
-.dn-app-shell[data-theme="dark"] {
+body:has(> #root > .dn-app-shell[data-theme="dark"]) {
   color-scheme: dark;
   --paper: #1d2521;
   --sidebar: #232d27;
@@ -206,8 +210,6 @@ body { margin: 0; }
 .editor-stage:not(.editor-rich) > :first-child { width: 100%; height: 100%; min-height: 0; box-sizing: border-box; }
 .editor-rich { overflow: auto; }
 .dn-rich-host { position: relative; }
-/* Slate mounts these menus under body, outside the editor's color scheme. */
-body > :is(.sk-block-menu, .sk-slash-menu, .sk-table-picker-popover) { color-scheme: light dark; }
 .dn-rich-host [data-block-id] { scroll-margin-top: 55px; }
 .dn-code-marks { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .dn-code-marks span { position: absolute; border-bottom: 2px solid var(--ochre); }
@@ -342,7 +344,37 @@ body > :is(.sk-block-menu, .sk-slash-menu, .sk-table-picker-popover) { color-sch
 .field-error, .dn-muted { color: var(--muted); margin: 6px 0; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 .field-error { color: var(--error); }
 .dn-dialog:has(.image-preview) { width: min(960px, calc(100vw - 32px)); }
-.image-preview { display: block; margin: auto; max-width: 100%; max-height: 75dvh; object-fit: contain; }
+.dn-dialog:has(.image-preview)::backdrop { background: var(--paper); }
+.image-preview img { display: block; margin: auto; max-width: 100%; max-height: 75dvh; object-fit: contain; }
+
+/* Keep each editor's zoom and navigation controls, with an opaque reading surface. */
+body > :is(.sk-media-lightbox, .exmd-image-lightbox, .eppt-image-preview, [data-u-comp="gallery"])[role="dialog"] {
+  background: var(--paper);
+  color: var(--ink);
+  & button { background: var(--sidebar); color: var(--ink); }
+  & button:hover:not(:disabled) { background: var(--hover); color: var(--green); }
+  & button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+}
+.sk-media-lightbox .sk-media-lightbox-viewport img {
+  background: var(--paper);
+  border-color: var(--line);
+}
+.sk-media-lightbox .sk-media-lightbox-toolbar,
+body > [data-u-comp="gallery"] > footer {
+  background: var(--sidebar);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.exmd-image-lightbox .exmd-image-lightbox-title { color: var(--ink); }
+.exmd-image-lightbox :is(.exmd-image-lightbox-counter, .exmd-image-lightbox-scale, .exmd-image-lightbox-unavailable, .exmd-image-lightbox-hint),
+.eppt-image-preview :is(.eppt-image-preview-position, .eppt-image-preview-error) { color: var(--muted); }
+/* Univer uses a separate click target behind the image and a forced pager color. */
+body > [data-u-comp="gallery"] > [aria-hidden="true"] { background: var(--paper); opacity: 1; }
+body > [data-u-comp="gallery"] [data-u-comp="pager"] { color: var(--ink) !important; }
+.dn-app-shell [data-aidcanvas] .image-editor-backdrop { background: var(--paper); }
+.dn-app-shell [data-aidcanvas] .image-editor-preview {
+  background: repeating-conic-gradient(var(--sidebar) 0 25%, var(--paper) 0 50%) 0 0 / 16px 16px;
+}
 .move-options { display: grid; gap: 2px; max-height: min(38dvh, 284px); overflow: auto; overscroll-behavior: contain; }
 .move-options button { display: flex; align-items: center; padding: 8px; gap: 8px; background: transparent; color: inherit; font: inherit; font-size: 13px; border: 0; border-radius: 5px; text-align: start; cursor: pointer; }
 .move-options button:hover { background: var(--hover); }

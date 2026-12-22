@@ -15,12 +15,12 @@
 
 | Система | Файл | Установка |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.4/DocNative-0.1.4-mac-arm64.dmg) | Перетащите DocNative в папку «Программы». |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.4/DocNative-0.1.4-mac-x64.dmg) | Перетащите DocNative в папку «Программы». |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.4/DocNative-0.1.4-win-x64.exe) | Запустите установщик. |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.4/DocNative-0.1.4-linux-x86_64.AppImage) | Разрешите выполнение файла и запустите его. |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.5/DocNative-0.1.5-mac-arm64.dmg) | Перетащите DocNative в папку «Программы». |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.5/DocNative-0.1.5-mac-x64.dmg) | Перетащите DocNative в папку «Программы». |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.5/DocNative-0.1.5-win-x64.exe) | Запустите установщик. |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.5/DocNative-0.1.5-linux-x86_64.AppImage) | Разрешите выполнение файла и запустите его. |
 
-[v0.1.4](https://github.com/workhold/docnative/releases/tag/v0.1.4) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.4/SHA256SUMS.txt)
+[v0.1.5](https://github.com/workhold/docnative/releases/tag/v0.1.5) · [SHA256SUMS.txt](https://github.com/workhold/docnative/releases/download/v0.1.5/SHA256SUMS.txt)
 
 > Версия 0.1.1 создаёт новую локальную библиотеку. Библиотека версии 0.1.0 остаётся без изменений, её содержимое не импортируется.
 

@@ -92,7 +92,9 @@ function SearchThumbnail({ id }: { id: string }) {
 function ImageDialog({ id, close }: { id: string; close(): void }) {
   const { url, name } = useAssetImage(id);
   return <Dialog title={name} close={close}>
-    {url ? <img className="image-preview" src={url} alt={name} /> : <p className="dn-muted">{t('state.image')}</p>}
+    <div className="image-preview">
+      {url ? <img src={url} alt={name} /> : <p className="dn-muted">{t('state.image')}</p>}
+    </div>
   </Dialog>;
 }
 
@@ -310,6 +312,7 @@ export function App() {
     setActiveNote(undefined);
     setNoteCandidates(candidates);
   }, [currentNotes, sidebar.setVisible]);
+  const previewImage = useCallback((id: string) => setModal({ kind: 'image', id }), []);
   const onJumpResult = useCallback((request: Jump, ok: boolean) => {
     setJump(current => current?.key === request.key ? undefined : current);
     if (request.kind === 'annotation') {
@@ -320,9 +323,9 @@ export function App() {
       });
       if (!ok) setMessage(t('notes.missing'));
     } else if (request.hit.assetId && (!ok || !request.hit.target)) {
-      setModal({ kind: 'image', id: request.hit.assetId });
+      previewImage(request.hit.assetId);
     } else if (!ok) setMessage(t('search.stale'));
-  }, []);
+  }, [previewImage]);
 
   const createNoteFromEditor = useCallback((target: AnnotationTarget) => {
     if (!currentId) return;
@@ -623,7 +626,7 @@ export function App() {
       {node ? <section className={`editor-stage editor-${node.kind}`} aria-label={typeLabel(node.kind)}>
         <EditorPane key={node.id} ref={editor} doc={node} notes={currentNotes} notesOpen={showMarkers} actionSlot={actionSlot} colorMode={colorMode}
           activeNote={showMarkers ? activeNote : undefined} jump={jump} onStatus={setStatus} onError={reportError}
-          onCreateNote={createNoteFromEditor} onNoteClick={noteFromEditor} onJumpResult={onJumpResult} />
+          onCreateNote={createNoteFromEditor} onNoteClick={noteFromEditor} onJumpResult={onJumpResult} onPreviewImage={previewImage} />
       </section> : <p className="workspace-state">{library ? t('nav.pick') : t('nav.opening')}</p>}
     </main>
     {message && <div role="status" className="dn-notice">{message}<button className="icon-button" type="button" aria-label={t('files.closenotice')} onClick={() => setMessage('')}><X size={14} /></button></div>}
