@@ -20,12 +20,12 @@ Keep a field guide, a gear list and a presentation together. Search for a place 
 
 | Platform | Installer | How to install |
 | --- | --- | --- |
-| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.5/DocNative-0.1.5-mac-arm64.dmg) | Drag DocNative to Applications. |
-| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.5/DocNative-0.1.5-mac-x64.dmg) | Drag DocNative to Applications. |
-| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.5/DocNative-0.1.5-win-x64.exe) | Run the installer. |
-| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.5/DocNative-0.1.5-linux-x86_64.AppImage) | Make the file executable and launch it. |
+| macOS · Apple silicon | [Arm64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.6/DocNative-0.1.6-mac-arm64.dmg) | Drag DocNative to Applications. |
+| macOS · Intel | [x64 DMG](https://github.com/workhold/docnative/releases/download/v0.1.6/DocNative-0.1.6-mac-x64.dmg) | Drag DocNative to Applications. |
+| Windows · x64 | [Setup EXE](https://github.com/workhold/docnative/releases/download/v0.1.6/DocNative-0.1.6-win-x64.exe) | Run the installer. |
+| Linux · x64 | [AppImage](https://github.com/workhold/docnative/releases/download/v0.1.6/DocNative-0.1.6-linux-x86_64.AppImage) | Make the file executable and launch it. |
 
-[Release notes](https://github.com/workhold/docnative/releases/tag/v0.1.5) · [SHA-256 checksums](https://github.com/workhold/docnative/releases/download/v0.1.5/SHA256SUMS.txt)
+[Release notes](https://github.com/workhold/docnative/releases/tag/v0.1.6) · [SHA-256 checksums](https://github.com/workhold/docnative/releases/download/v0.1.6/SHA256SUMS.txt)
 
 > Version 0.1.1 starts a new local library. It leaves the 0.1.0 library untouched and does not import it.
 

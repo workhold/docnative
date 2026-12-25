@@ -59,8 +59,12 @@ overrides:
   '@leafer/task': 2.1.0
   '@leafer/watcher': 2.1.0
   '@leafer/web-core': 2.1.0
-# The first desktop build uses this exact, integrity-pinned Doca editor release.
+# Allow only these exact editor releases while they are new.
 minimumReleaseAgeExclude:
-  - '@smartdoca/slate@0.4.41'
+  - '@smartdoca/canvas@0.5.26'
+  - '@smartdoca/markdown@0.4.10'
+  - '@smartdoca/sheet@0.2.25'
+  - '@smartdoca/slate@0.4.44'
+  - '@smartdoca/slides@0.3.0-alpha.9'
 patchedDependencies:
-  '@smartdoca/slate@0.4.41': patches/@smartdoca__slate@0.4.41.patch
+  '@smartdoca/slate@0.4.44': patches/@smartdoca__slate@0.4.44.patch

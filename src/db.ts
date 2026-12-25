@@ -5,7 +5,7 @@ import {
   type ContentRecord, type DocumentNode, type DocumentState, type ImageSettings, type EditorKind, type SearchPart,
 } from './model';
 
-type Preference = { id: 'initialized' | 'richIndexV2' | 'documentUuids'; value: true } | { id: 'images'; value: ImageSettings }
+type Preference = { id: 'initialized' | 'richIndexV2' | 'slideIndexV2' | 'documentUuids'; value: true } | { id: 'images'; value: ImageSettings }
   | { id: 'cloud'; value: import('./cloud').CloudBackup };
 type LocalDatabase = Dexie & {
   nodes: EntityTable<DocumentNode, 'id'>;
@@ -43,23 +43,41 @@ export async function prepareLibrary() {
     })));
     await db.settings.add({ id: 'initialized', value: true });
     await db.settings.put({ id: 'richIndexV2', value: true });
+    await db.settings.put({ id: 'slideIndexV2', value: true });
   });
 }
 
-export async function updateLibraryIndex() {
-  if (await db.settings.get('richIndexV2')) return;
-  const { updateRichIndex } = await import('./editors/rich-index');
-  const ids = await db.nodes.where('kind').equals('rich').primaryKeys();
+async function rebuildIndex(kind: 'rich' | 'slides') {
+  const ids = await db.nodes.where('kind').equals(kind).primaryKeys();
+  if (!ids.length) return true;
+  const project = kind === 'rich' ? (await import('./editors/rich-index')).storedRichParts
+    : (await import('./editors/slide-index')).storedSlideParts;
   let complete = true;
   for (const id of ids) {
-    try { await updateRichIndex(id); }
-    catch (error) {
+    try {
+      const record = await db.contents.get(id);
+      if (!record || record.state.kind !== kind) continue;
+      const parts = project(record.state.checkpoint);
+      // Only refresh search results. An editor save during indexing always wins.
+      await db.transaction('rw', db.contents, db.searchIndex, async () => {
+        if ((await db.contents.get(id))?.revision === record.revision) await db.searchIndex.put({ id, parts });
+      });
+    } catch (error) {
       complete = false;
-      console.error('Failed to update rich text index', id, error);
+      console.error('Failed to update search index', id, error);
     }
   }
-  if (complete) await db.settings.put({ id: 'richIndexV2', value: true });
-  else throw new Error(t('error.index'));
+  return complete;
+}
+
+export async function updateLibraryIndex() {
+  let complete = true;
+  for (const [kind, key] of [['rich', 'richIndexV2'], ['slides', 'slideIndexV2']] as const) {
+    if (await db.settings.get(key)) continue;
+    if (await rebuildIndex(kind)) await db.settings.put({ id: key, value: true });
+    else complete = false;
+  }
+  if (!complete) throw new Error(t('error.index'));
 }
 
 export async function createNode(parentId: string | null, kind: EditorKind, title: string, id: string = crypto.randomUUID()) {

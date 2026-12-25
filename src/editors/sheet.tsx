@@ -31,34 +31,6 @@ function captureCellNote(handle: SpreadsheetEditorHandle | null, value = handle?
   return { anchor: { kind: 'sheet', value }, quote: text === undefined || text === null ? place : `${place} · ${text}` };
 }
 
-async function revealCellNote(handle: SpreadsheetEditorHandle, anchor: Parameters<SpreadsheetEditorHandle['revealCommentAnchor']>[0]) {
-  const range = handle.revealCommentAnchor(anchor);
-  if (!range) return false;
-  const api = handle.getRuntime()?.univerAPI;
-  const sheet = api?.getActiveWorkbook()?.getWorkbook?.()?.getSheetBySheetId(range.sheetId);
-  if (!api || !sheet) return true;
-  const freeze = sheet.getConfig().freeze;
-  const scroll: { sheetViewStartRow?: number; sheetViewStartColumn?: number; offsetY?: number; offsetX?: number } = {};
-  if (freeze.ySplit > 0 && range.startRow >= freeze.startRow) {
-    scroll.sheetViewStartRow = range.startRow;
-    let height = 0;
-    for (let row = freeze.startRow - freeze.ySplit; row < freeze.startRow; row++) {
-      if (sheet.getRowVisible(row)) height += sheet.getRowHeight(row);
-    }
-    scroll.offsetY = -height;
-  }
-  if (freeze.xSplit > 0 && range.startColumn >= freeze.startColumn) {
-    scroll.sheetViewStartColumn = range.startColumn;
-    let width = 0;
-    for (let column = freeze.startColumn - freeze.xSplit; column < freeze.startColumn; column++) {
-      if (sheet.getColVisible(column)) width += sheet.getColumnWidth(column);
-    }
-    scroll.offsetX = -width;
-  }
-  if (Object.keys(scroll).length) await api.executeCommand('sheet.command.scroll-view', scroll);
-  return true;
-}
-
 async function findCells(handle: SpreadsheetEditorHandle, query: string, matchCase: boolean): Promise<EditorFindSession | null> {
   const finder = await handle.createTextFinder(query, { matchCase });
   if (!finder) return null;
@@ -169,7 +141,7 @@ export function Surface(props: RuntimeProps) {
       });
       onReady({
         capture: () => captureCellNote(handle),
-        reveal: anchor => anchor.kind === 'sheet' ? revealCellNote(handle, anchor.value) : false,
+        reveal: anchor => anchor.kind === 'sheet' && Boolean(handle.revealCommentAnchor(anchor.value)),
         find: target => {
           if (target.kind !== 'cell' || !handle.getSnapshot().sheets[target.sheetId]) return false;
           handle.revealRange({

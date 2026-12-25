@@ -61,7 +61,7 @@ export async function importFile(parentId: string | null, kind: EditorKind, titl
   }
   if (kind === 'canvas') {
     const { parseCanvasFile, createCanvasImportValue } = await import('@smartdoca/canvas/io');
-    const { canvasParts } = await import('./editors/canvas');
+    const { canvasParts } = await import('./editors/canvas-index');
     const parsed = await parseCanvasFile(file, { filename: file.name });
     const paths: Record<string, string> = {};
     for (const resource of parsed.resources) {
@@ -78,7 +78,7 @@ export async function importFile(parentId: string | null, kind: EditorKind, titl
   if (kind === 'slides') {
     const { importPptx, validatePptxFile } = await import('@smartdoca/slides/pptx');
     const { createYDocument } = await import('@smartdoca/slides/core');
-    const { slideParts } = await import('./editors/slides');
+    const { slideParts } = await import('./editors/slide-index');
     validatePptxFile(file);
     const result = await importPptx(await file.arrayBuffer());
     warnings.push(...result.warnings);

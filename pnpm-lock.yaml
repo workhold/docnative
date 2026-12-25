@@ -60,27 +60,27 @@ overrides:
   '@leafer/web-core': 2.1.0
 
 patchedDependencies:
-  '@smartdoca/slate@0.4.41': 6246db30b6310a373252b124152ddd272b6edf07259833e98da8345cdaf2a5af
+  '@smartdoca/slate@0.4.44': eca88bf806ca60efdb3e3519dd575c516b578aa81ab6351931b04e2b5da0473d
 
 importers:
 
   .:
     dependencies:
       '@smartdoca/canvas':
-        specifier: 0.5.24
-        version: 0.5.24(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: 0.5.26
+        version: 0.5.26(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@smartdoca/markdown':
-        specifier: 0.4.9
-        version: 0.4.9(@babel/runtime@7.29.19)(@codemirror/autocomplete@6.20.4)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@types/react@19.3.3)(codemirror@6.0.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@7.2.0)(yjs@13.6.32)
+        specifier: 0.4.10
+        version: 0.4.10(@babel/runtime@7.29.19)(@codemirror/autocomplete@6.20.4)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@types/react@19.3.3)(codemirror@6.0.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@7.2.0)(yjs@13.6.32)
       '@smartdoca/sheet':
-        specifier: 0.2.24
-        version: 0.2.24(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: 0.2.25
+        version: 0.2.25(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@smartdoca/slate':
-        specifier: 0.4.41
-        version: 0.4.41(patch_hash=6246db30b6310a373252b124152ddd272b6edf07259833e98da8345cdaf2a5af)(katex@0.18.10)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate-history@0.113.1(slate@0.118.1))(slate-react@0.118.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate@0.118.1))(slate@0.118.1)
+        specifier: 0.4.44
+        version: 0.4.44(patch_hash=eca88bf806ca60efdb3e3519dd575c516b578aa81ab6351931b04e2b5da0473d)(katex@0.18.10)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate-history@0.113.1(slate@0.118.1))(slate-react@0.118.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate@0.118.1))(slate@0.118.1)
       '@smartdoca/slides':
-        specifier: 0.3.0-alpha.8
-        version: 0.3.0-alpha.8(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: 0.3.0-alpha.9
+        version: 0.3.0-alpha.9(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       dexie:
         specifier: ^4.0.11
         version: 4.4.7
@@ -1358,28 +1358,28 @@ packages:
       slate: '>=0.70.0'
       yjs: 13.6.32
 
-  '@smartdoca/canvas@0.5.24':
-    resolution: {integrity: sha512-kDnXiudmR9NWEiPpjK8a8OY/NvoFUyBNxaxAkotAH0R6C8lDyHdRhjw2q5hs/bMmdSLagDEIHsjAdyk9gpnDfQ==}
+  '@smartdoca/canvas@0.5.26':
+    resolution: {integrity: sha512-t+wmwsRIxSyFhIO7Ja699RE/VIFtF6PQl4O8Zabk7kaPPzQPJOsxyWjR+x8CVPEH9BXMd8nlejN5frGz8PPg1g==}
     engines: {node: '>=20', yarn: '>=1.22'}
     peerDependencies:
       react: '>=18.2.0'
       react-dom: '>=18.2.0'
 
-  '@smartdoca/markdown@0.4.9':
-    resolution: {integrity: sha512-CboNp3bhrkTGCrRxFzQC3TgbTlEF0YHcwvGcUhx9K2aRrv3lP4HovsHqE6IGVITgNu01q4D9RVgoFsnseH+++Q==}
+  '@smartdoca/markdown@0.4.10':
+    resolution: {integrity: sha512-mNFznA8W8bcg7VlbKTOctJxzzXqQsUgRml1QKLyLOq6Mn7kD/gUt9IYwaCxNfnnXZZHCyOUSJkPTh7tiP9OcyQ==}
     peerDependencies:
       react: '>=18.2.0'
       react-dom: '>=18.2.0'
       yjs: 13.6.32
 
-  '@smartdoca/sheet@0.2.24':
-    resolution: {integrity: sha512-qfZydfZajUs+CGWr6TtIsnRQjXsjBntTv48uaBVVzr3U1Jt/70mA2y/UgLooVqxconN2+j0KWp8GvNMgTk0YGw==}
+  '@smartdoca/sheet@0.2.25':
+    resolution: {integrity: sha512-4IdNHszNTvcBbH/2/fT+yGeeObsGRG/OlSYpOgCZGX5WR0piyflYmo2W6bhNObOlEwDRG5G4bdOwj9vGcDj2SA==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
 
-  '@smartdoca/slate@0.4.41':
-    resolution: {integrity: sha512-i0HW0aBS0tjo1AUZhA+BPxDZcMdWNj7W5trvFAelhZ0LsjwFQkxrNx1dH5Orpu2evELALiKZckMjAETK26ZIKw==}
+  '@smartdoca/slate@0.4.44':
+    resolution: {integrity: sha512-mWjh/gZjpg7Dj9EuNaZ1TGYAhuO/OD2E2I0yzMa0aZURCTTcOcxa+OjQa4uIk7Hsu4D+KdZnGGQ9j4q4AHvlXw==}
     peerDependencies:
       katex: ^0.18.7
       react: '>=18.2.0'
@@ -1392,8 +1392,8 @@ packages:
       katex:
         optional: true
 
-  '@smartdoca/slides@0.3.0-alpha.8':
-    resolution: {integrity: sha512-wzO8rbeG3Ky0/PkS2MupJMx3d2U1H9cB0WS4HjovEOzAQUPcsfsh+8tDoG5JjUPsR8+MYnCgA96ObG60YmccUg==}
+  '@smartdoca/slides@0.3.0-alpha.9':
+    resolution: {integrity: sha512-1bTLw788WpW7v+3pBs66UFp8Fd60zXnGdXBDC4CHQmMvjvbR8fxJJ7UINRhuUPEUAGODG07ItcQdos7PlvWJ3Q==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -6447,7 +6447,7 @@ snapshots:
       y-protocols: 1.0.7(yjs@13.6.32)
       yjs: 13.6.32
 
-  '@smartdoca/canvas@0.5.24(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@smartdoca/canvas@0.5.26(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@dagrejs/dagre': 1.1.8
       '@icon-park/react': 1.4.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -6474,7 +6474,7 @@ snapshots:
       slate-react: 0.118.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate@0.118.1)
       yjs: 13.6.32
 
-  '@smartdoca/markdown@0.4.9(@babel/runtime@7.29.19)(@codemirror/autocomplete@6.20.4)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@types/react@19.3.3)(codemirror@6.0.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@7.2.0)(yjs@13.6.32)':
+  '@smartdoca/markdown@0.4.10(@babel/runtime@7.29.19)(@codemirror/autocomplete@6.20.4)(@codemirror/lint@6.9.8)(@codemirror/search@6.7.3)(@codemirror/theme-one-dark@6.1.3)(@types/react@19.3.3)(codemirror@6.0.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@7.2.0)(yjs@13.6.32)':
     dependencies:
       '@codemirror/commands': 6.11.2
       '@codemirror/lang-markdown': 6.5.3
@@ -6519,7 +6519,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@smartdoca/sheet@0.2.24(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@smartdoca/sheet@0.2.25(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@antv/g2': 5.4.9
       '@univerjs/core': 0.25.1(react@19.2.8)(rxjs@7.8.2)
@@ -6554,7 +6554,7 @@ snapshots:
       - '@types/react'
       - '@types/react-dom'
 
-  '@smartdoca/slate@0.4.41(patch_hash=6246db30b6310a373252b124152ddd272b6edf07259833e98da8345cdaf2a5af)(katex@0.18.10)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate-history@0.113.1(slate@0.118.1))(slate-react@0.118.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate@0.118.1))(slate@0.118.1)':
+  '@smartdoca/slate@0.4.44(patch_hash=eca88bf806ca60efdb3e3519dd575c516b578aa81ab6351931b04e2b5da0473d)(katex@0.18.10)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate-history@0.113.1(slate@0.118.1))(slate-react@0.118.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(slate-dom@0.118.1(slate@0.118.1))(slate@0.118.1))(slate@0.118.1)':
     dependencies:
       '@antv/x6': 2.19.2
       '@antv/x6-plugin-clipboard': 2.1.6(@antv/x6@2.19.2)
@@ -6589,7 +6589,7 @@ snapshots:
     optionalDependencies:
       katex: 0.18.10
 
-  '@smartdoca/slides@0.3.0-alpha.8(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@smartdoca/slides@0.3.0-alpha.9(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@antv/g-svg': 2.1.4
       '@antv/g2': 5.4.8

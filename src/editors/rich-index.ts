@@ -3,7 +3,6 @@ import { YjsDocument } from '@smartdoca/slate/yjs';
 import { Element, Node } from 'slate';
 import * as Y from 'yjs';
 import { isLocalAsset } from '../assets';
-import { db } from '../db';
 import type { SearchPart } from '../model';
 
 function mindMapText(node: MindMapNode): string {
@@ -39,18 +38,11 @@ export function richParts(value: EditorValue): SearchPart[] {
   return parts;
 }
 
-// Rebuild only the search projection. A simultaneous editor save always wins.
-export async function updateRichIndex(id: string) {
-  const record = await db.contents.get(id);
-  if (record?.state.kind !== 'rich') return;
+export function storedRichParts(checkpoint: Uint8Array) {
   const ydoc = new Y.Doc();
   const runtime = new YjsDocument(ydoc);
   try {
-    const parts = richParts(runtime.restore(record.state.checkpoint));
-    if (JSON.stringify(record.parts) === JSON.stringify(parts)) return;
-    await db.transaction('rw', db.contents, db.searchIndex, async () => {
-      if ((await db.contents.get(id))?.revision === record.revision) await db.searchIndex.put({ id, parts });
-    });
+    return richParts(runtime.restore(checkpoint));
   } finally {
     runtime.destroy();
     ydoc.destroy();

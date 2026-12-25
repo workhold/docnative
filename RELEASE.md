@@ -1,17 +1,18 @@
-## Image previews follow the app theme
+## Five editor updates
 
-- Images in rich text, Markdown, spreadsheets and slides now open on an opaque background that follows DocNative’s light or dark appearance. Preview controls and captions update when the theme changes.
-- Click a selected image on a canvas to open the same themed preview used by library search. Press Escape to return to the canvas.
-- Previewing an image leaves the original file and its colors unchanged.
+- Library search now finds text in slide tables and chart titles and values. Select a result to jump to the matching object. Existing presentations are indexed locally without changing their saved content.
+- Rich text uses the editor’s selection model for notes spanning text and media. In tables, you can resize a row or column with a live preview and select the contents of a single cell.
+- Spreadsheet notes use the editor’s built-in navigation for frozen rows and columns. Canvas text editing and slide shortcuts use the updated editors’ undo and redo handling.
+- Markdown checks the saved document format before renaming a closed document.
 
 ## Choose a download
 
 | System | File |
 | --- | --- |
-| macOS · Apple silicon | `DocNative-0.1.5-mac-arm64.dmg` |
-| macOS · Intel | `DocNative-0.1.5-mac-x64.dmg` |
-| Windows · x64 | `DocNative-0.1.5-win-x64.exe` |
-| Linux · x64 | `DocNative-0.1.5-linux-x86_64.AppImage` |
+| macOS · Apple silicon | `DocNative-0.1.6-mac-arm64.dmg` |
+| macOS · Intel | `DocNative-0.1.6-mac-x64.dmg` |
+| Windows · x64 | `DocNative-0.1.6-win-x64.exe` |
+| Linux · x64 | `DocNative-0.1.6-linux-x86_64.AppImage` |
 
 On macOS, drag DocNative into Applications. On Windows, run the installer. On Linux, make the AppImage executable before launching it.
 

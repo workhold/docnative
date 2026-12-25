@@ -1,10 +1,10 @@
 import { t } from '../i18n';
 import { MessageSquare } from 'lucide-react';
-import { findBlockPath, type RichEditor, type RichTextEditorHandle } from '@smartdoca/slate';
+import { findBlockPath, selectionSegments, type RichEditor, type RichTextEditorHandle } from '@smartdoca/slate';
 import type { CommentAnchor, YjsDocument } from '@smartdoca/slate/yjs';
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { Editor, Element, Node, Path, Range, Text, Transforms, type Point } from 'slate';
+import { Editor, Element, Range, Transforms } from 'slate';
 import { ReactEditor } from 'slate-react';
 import type { AnnotationTarget, RichAnnotationAnchor, RichAnnotationPart } from '../model';
 
@@ -29,23 +29,6 @@ function blockQuote(node: Element) {
   return t('editor.selected');
 }
 
-function offsetWithinBlock(editor: RichEditor, block: Element, path: Path, point: Point) {
-  let length = 0;
-  function visit(node: Node, at: Path): boolean {
-    if (Text.isText(node)) {
-      if (Path.equals(at, point.path)) { length += point.offset; return true; }
-      length += node.text.length;
-    } else if (Element.isElement(node) && (Editor.isVoid(editor, node) || String(node.type) === 'mention')) {
-      length += 1;
-    } else if ('children' in node) {
-      return node.children.some((child, index) => visit(child, [...at, index]));
-    }
-    return false;
-  }
-  visit(block, path);
-  return length;
-}
-
 function selectedText(editor: RichEditor, host: HTMLElement | null) {
   const selection = host?.ownerDocument.getSelection();
   if (!selection?.anchorNode || !selection.focusNode || selection.isCollapsed ||
@@ -68,27 +51,10 @@ export function captureRichNote(
   const mediaPath = blockId ? findBlockPath(editor, blockId) : undefined;
   const selection = mediaPath ? Editor.range(editor, mediaPath) : selectedText(editor, host) ?? editor.selection;
   if (!selection) return null;
-  const parts: RichAnnotationPart[] = [];
-  for (const [node, path] of Editor.nodes(editor, {
-    at: selection, voids: true,
-    match: item => Element.isElement(item) && (mediaTypes.has(item.type) ||
-      (Editor.isBlock(editor, item) && !Editor.hasBlocks(editor, item) && !Editor.isVoid(editor, item))),
-  })) {
-    if (!Element.isElement(node) || !node.id) continue;
-    if (mediaTypes.has(node.type)) {
-      const hit = Range.isCollapsed(selection)
-        ? Path.isAncestor(path, selection.anchor.path) || Path.equals(path, selection.anchor.path)
-        : Boolean(Range.intersection(selection, Editor.range(editor, path)));
-      if (hit) parts.push({ kind: 'block', blockId: node.id, quote: blockQuote(node) });
-    } else {
-      const range = Range.intersection(selection, Editor.range(editor, path));
-      if (!range || Range.isCollapsed(range)) continue;
-      const [from, to] = Range.edges(range);
-      const start = offsetWithinBlock(editor, node, path, from);
-      const end = offsetWithinBlock(editor, node, path, to);
-      if (end > start) parts.push(runtime.createCommentAnchor(node.id, start, end));
-    }
-  }
+  const parts = selectionSegments(editor, selection, mediaTypes).map<RichAnnotationPart>(segment =>
+    'block' in segment
+      ? { kind: 'block', blockId: segment.block.id, quote: blockQuote(segment.block) }
+      : runtime.createCommentAnchor(segment.blockId, segment.from, segment.to));
   if (!parts.length) return null;
   const value = parts.length === 1 && !isBlockAnchor(parts[0]) ? parts[0] : { parts };
   return { anchor: { kind: 'rich', value }, quote: parts.map(part => part.quote).join('\n') };

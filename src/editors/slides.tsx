@@ -1,36 +1,18 @@
 import { t, useLocale } from '../i18n';
 import { MessageSquare } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PresentationWorkspace, type CommentAnchor, type PresentationDocument, type PresentationWorkspaceHandle } from '@smartdoca/slides';
+import { PresentationWorkspace, type CommentAnchor, type PresentationWorkspaceHandle } from '@smartdoca/slides';
 import { createId, pxToEmu, createPresentation, createTextElement, createYDocument, findText, isLocalContentOrigin, readDocument, replaceMatches, resolveAnchor } from '@smartdoca/slides/core';
 import '@smartdoca/slides/styles.css';
 import * as Y from 'yjs';
 import { proposalText } from '../samples';
 import { sampleImage } from './profile';
-import { assetDataUrl, isLocalAsset, type AssetClient } from '../assets';
+import { assetDataUrl, type AssetClient } from '../assets';
 import { db, initializeContent } from '../db';
-import type { DocumentNode, SearchPart } from '../model';
+import type { DocumentNode } from '../model';
+import { slideParts } from './slide-index';
 import { textMatches } from './text-matches';
 import { anchorsOf, type RuntimeProps } from './types';
-
-export function slideParts(doc: PresentationDocument): SearchPart[] {
-  const parts: SearchPart[] = [];
-  for (const [index, slideId] of doc.slideOrder.entries()) {
-    const slide = doc.slides[slideId];
-    for (const elementId of slide.elementOrder) {
-      const element = slide.elements[elementId];
-      const text = element.type === 'text'
-        ? element.paragraphs.map(line => line.children.map(child => child.text).join('')).join('\n')
-        : element.type === 'image' ? element.alt ?? '' : element.name ?? '';
-      const assetId = element.type === 'image' && isLocalAsset(element.assetId) ? element.assetId : undefined;
-      if (text.trim() || assetId) parts.push({
-        text, assetId, label: '@slide:' + (index + 1),
-        target: { kind: 'slide-object', slideId, elementId },
-      });
-    }
-  }
-  return parts;
-}
 
 export async function prepare(doc: DocumentNode, assets: AssetClient) {
   const existing = await db.contents.get(doc.id);

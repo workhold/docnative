@@ -404,3 +404,94 @@ test('Legacy Markdown adopts the first line without rewriting its content or mod
   assert.deepEqual(record.state.checkpoint, checkpoint);
   assert.equal((await markdownEditor.prepare(synced)).revision, record.revision);
 });
+
+test('Rich notes retain text and media order across a checkpoint and a closed title rename', async () => {
+  const { createEditor } = await import('slate');
+  const { captureRichNote } = await server.ssrLoadModule('/src/editors/rich-annotations.tsx');
+  const node = await createNode(null, 'rich', 'Before');
+  const editor = createEditor();
+  editor.isVoid = element => element.type === 'attachment';
+  editor.children = [
+    { id: 'heading', type: 'paragraph', title: 'h1', children: [{ text: 'Before\nKeep this' }] },
+    { id: 'body', type: 'paragraph', children: [{ text: '🌿 North' }] },
+    { id: 'file', type: 'attachment', name: 'map.txt', path: 'map.txt', children: [{ text: '' }] },
+    { id: 'end', type: 'paragraph', children: [{ text: 'Ridge trail' }] },
+  ];
+  editor.selection = { anchor: { path: [3, 0], offset: 5 }, focus: { path: [1, 0], offset: 3 } };
+  const doc = new Y.Doc();
+  const runtime = new YjsDocument(doc);
+  try {
+    runtime.initialize(editor.children);
+    const handle = { editor, getCodeSelection: () => null };
+    const note = captureRichNote(handle, runtime, null);
+    assert.equal(note.quote, 'North\nmap.txt\nRidge');
+    assert.equal(captureRichNote(handle, runtime, null, 'file').quote, 'map.txt');
+    const record = await initializeContent(node.id,
+      { kind: 'rich', firstLineTitle: true, checkpoint: Y.encodeStateAsUpdate(doc) }, []);
+    await richEditor.renameStored(record, 'After');
+    const saved = await db.contents.get(node.id);
+    assert.equal(saved.parts[0].text, 'After\nKeep this');
+    const copy = new Y.Doc();
+    const restored = new YjsDocument(copy);
+    try {
+      restored.restore(saved.state.checkpoint);
+      const [start, media, end] = note.anchor.value.parts;
+      assert.equal(media.blockId, 'file');
+      assert.ok(restored.resolveTextCommentAnchor(start));
+      assert.ok(restored.resolveTextCommentAnchor(end));
+    } finally { restored.destroy(); copy.destroy(); }
+  } finally { runtime.destroy(); doc.destroy(); }
+});
+
+test('Markdown rejects foreign checkpoints before a closed rename can overwrite them', async () => {
+  const node = await createNode(null, 'markdown', 'Original');
+  const doc = new Y.Doc();
+  doc.getText('other').insert(0, 'Unrelated content');
+  const record = await initializeContent(node.id, { kind: 'markdown', checkpoint: Y.encodeStateAsUpdate(doc) }, []);
+  doc.destroy();
+  await assert.rejects(markdownEditor.renameStored(record, 'Changed'));
+  assert.deepEqual(await db.contents.get(node.id), record);
+  assert.deepEqual(await db.nodes.get(node.id), node);
+});
+
+test('Canvas search preserves nested object targets and legacy local image references', async () => {
+  const { canvasParts } = await server.ssrLoadModule('/src/editors/canvas-index.ts');
+  const assetId = 'docnative/assets/' + 'a'.repeat(64);
+  const parts = canvasParts({ scene: { children: [{ id: 'group', children: [
+    { id: 'caption', tag: 'Text', text: 'Pine Lake' },
+    { tag: 'Image', data: { id: 'picture', resourcePath: assetId } },
+    { tag: 'Image', id: 'other', url: 'https://example.org/photo' },
+  ] }] } });
+  assert.deepEqual(parts.map(part => [part.target.elementId, part.text, part.assetId]),
+    [['caption', 'Pine Lake', undefined], ['picture', '', assetId]]);
+});
+
+test('Existing slide tables and charts are searchable by object without rewriting the presentation', async () => {
+  const { createPresentation, createYDocument, resolveAnchor } = await import('@smartdoca/slides/core');
+  const node = await createNode(null, 'slides', 'Results');
+  const deck = createPresentation();
+  const slideId = deck.slideOrder[0];
+  const slide = deck.slides[slideId];
+  const transform = slide.elements[slide.elementOrder[0]].transform;
+  slide.elements = {
+    table: { id: 'table', type: 'table', transform, name: 'Places', cells: [['Ridge', 'Valley']] },
+    chart: { id: 'chart', type: 'chart', transform, chartType: 'bar', title: 'Elevation',
+      labels: ['Ridge'], values: [2789], color: '#123456' },
+  };
+  slide.elementOrder = ['table', 'chart'];
+  const doc = createYDocument(deck);
+  try {
+    const record = await initializeContent(node.id, { kind: 'slides', checkpoint: Y.encodeStateAsUpdate(doc) }, []);
+    await db.settings.put({ id: 'richIndexV2', value: true });
+    await library.updateLibraryIndex();
+    const parts = await loadSearchParts('', false);
+    const nodes = await visibleNodes();
+    for (const [term, id] of [['Valley', 'table'], ['Places', 'table'], ['Elevation', 'chart'], ['2789', 'chart']]) {
+      const hit = searchLibrary(term, 'text', nodes, parts, [])[0];
+      assert.deepEqual(hit.target, { kind: 'slide-object', slideId, elementId: id });
+      assert.ok(resolveAnchor(doc, { type: 'element', slideId, elementId: hit.target.elementId }));
+    }
+    assert.deepEqual(await db.contents.get(node.id), record);
+    assert.deepEqual(await db.nodes.get(node.id), node);
+  } finally { doc.destroy(); }
+});

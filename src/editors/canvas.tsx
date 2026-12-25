@@ -7,28 +7,10 @@ import '@smartdoca/canvas/style.css';
 import { flowText, itinerary } from '../samples';
 import { assetBlob, isLocalAsset } from '../assets';
 import { db, initializeContent } from '../db';
-import type { DocumentNode, SearchPart } from '../model';
+import type { DocumentNode } from '../model';
+import { canvasParts } from './canvas-index';
 import { nativeTextMatches } from './text-matches';
 import { anchorsOf, type RuntimeProps } from './types';
-
-export function canvasParts(value: CanvasValue): SearchPart[] {
-  const parts: SearchPart[] = [];
-  function visit(input: unknown) {
-    if (!input || typeof input !== 'object') return;
-    const element = input as Record<string, unknown>;
-    const data = (element.data ?? {}) as Record<string, unknown>;
-    const elementId = typeof element.id === 'string' ? element.id : typeof data.id === 'string' ? data.id : undefined;
-    if (elementId) {
-      const target = { kind: 'object' as const, elementId };
-      const text = typeof element.text === 'string' ? element.text : typeof data.text === 'string' ? data.text : '';
-      const assetId = [element.url, element.path, data.path, data.resourcePath, data.assetId].find(isLocalAsset);
-      if (text.trim() || assetId) parts.push({ text, label: assetId ? '@editor.canvasimage' : '@editor.object', target, assetId });
-    }
-    if (Array.isArray(element.children)) element.children.forEach(visit);
-  }
-  visit(value.scene);
-  return parts;
-}
 
 export async function prepare(doc: DocumentNode) {
   const existing = await db.contents.get(doc.id);

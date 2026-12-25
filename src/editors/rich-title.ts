@@ -1,5 +1,4 @@
-import { createEditor, Editor, Node, Transforms, type Point } from 'slate';
-import type { YjsDocument } from '@smartdoca/slate/yjs';
+import { Editor, Node, Transforms, type Point } from 'slate';
 import { lineTitle } from '../title';
 import type { EditorValue } from '@smartdoca/slate';
 
@@ -33,15 +32,4 @@ export function renameRich(editor: Editor, title: string) {
   const anchor = point(original.slice(0, left).join('').length);
   const focus = point(original.slice(0, original.length - right).join('').length);
   Transforms.insertText(editor, next.slice(left, next.length - right).join(''), { at: { anchor, focus } });
-}
-
-export function renameStoredRich(runtime: YjsDocument, title: string) {
-  const value = runtime.getValue();
-  const editor = createEditor();
-  const atoms = new Set<string>(runtime.inlineCodecs.map(codec => codec.type));
-  editor.isInline = node => node.type === 'link' || atoms.has(node.type);
-  editor.isVoid = node => atoms.has(node.type);
-  editor.children = structuredClone(value.slice(0, 1));
-  renameRich(editor, title);
-  runtime.acceptEditorValue(value, [...editor.children, ...value.slice(1)]);
 }

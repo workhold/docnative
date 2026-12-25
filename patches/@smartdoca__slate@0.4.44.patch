@@ -1,0 +1,12 @@
+diff --git a/dist/index-Cq58tqXx.js b/dist/index-Cq58tqXx.js
+--- a/dist/index-Cq58tqXx.js
++++ b/dist/index-Cq58tqXx.js
+@@ -5675,7 +5675,7 @@
+       return;
+     }
+     const nt = I.left >= se + 14 ? I.left - se - 10 : Math.min(window.innerWidth - se - 8, I.right + 10), gt = I.top - 6 + Ve <= window.innerHeight - 8 ? I.top - 6 : I.bottom - Ve + 6;
+-    y({ left: nt, top: gt });
++    y({ left: Math.max(8, nt), top: Math.max(8, Math.min(gt, window.innerHeight - Ve - 8)) });
+   }, []);
+   be(() => {
+     if (!d) return;

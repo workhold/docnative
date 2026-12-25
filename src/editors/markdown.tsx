@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { createPortal } from 'react-dom';
 import {
   CollaborativeMarkdownEditor, createHostMarkdownSession, createMarkdownTextAnchor, encodeMarkdownCheckpoint, exportMarkdownFile, MarkdownPreview,
-  getMarkdownText, initializeMarkdownDocument, observeLocalMarkdownUpdates, Toolbar, type CollaborativeMarkdownEditorHandle,
+  getMarkdownText, initializeMarkdownDocument, markdownStateError, observeLocalMarkdownUpdates, Toolbar, type CollaborativeMarkdownEditorHandle,
   type MarkdownSelectionAction, type MarkdownTextAnchor, type ToolbarProps,
 } from '@smartdoca/markdown';
 import * as Y from 'yjs';
@@ -52,6 +52,7 @@ export async function renameStored(record: ContentRecord, title: string) {
   const ydoc = new Y.Doc();
   try {
     Y.applyUpdate(ydoc, record.state.checkpoint);
+    if (markdownStateError(ydoc)) throw new Error(t('error.format'));
     const text = getMarkdownText(ydoc);
     renameMarkdown(text, title);
     const source = text.toString();

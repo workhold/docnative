@@ -2,6 +2,7 @@ import { sampleImage } from './profile';
 import { t, useLocale } from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RichTextEditor, type EditorValue, type RichElement, type RichTextEditorHandle } from '@smartdoca/slate';
+import { setDocumentTitle } from '@smartdoca/slate/headless';
 import { renderKatex } from '@smartdoca/slate/katex';
 import { createYjsAdapter, createYjsCommentAnchorAdapter, YjsDocument } from '@smartdoca/slate/yjs';
 import { Element, Node } from 'slate';
@@ -16,7 +17,7 @@ import { richParts } from './rich-index';
 import { RichToolbar } from './rich-toolbar';
 import { nativeTextMatches } from './text-matches';
 import { anchorsOf, type RuntimeProps } from './types';
-import { renameRich, renameStoredRich, richTitle, titleBlock } from './rich-title';
+import { renameRich, richTitle, titleBlock } from './rich-title';
 
 export async function renameStored(record: ContentRecord, title: string, migrating = false) {
   if (record.state.kind !== 'rich') throw new Error(t('error.format'));
@@ -26,7 +27,12 @@ export async function renameStored(record: ContentRecord, title: string, migrati
     const value = runtime.restore(record.state.checkpoint);
     const first = value[0];
     if (record.state.firstLineTitle || (first && 'type' in first && first.type === 'paragraph' && first.title === 'h1')) {
-      if (!migrating) renameStoredRich(runtime, title);
+      if (!migrating) {
+        // The SDK replaces a whole paragraph. A soft break ends DocNative's title.
+        const paragraph = Element.isElement(first) && first.type === 'paragraph' ? Node.string(first) : '';
+        const end = paragraph.indexOf('\n');
+        setDocumentTitle(runtime, end < 0 ? title : title + paragraph.slice(end));
+      }
     } else {
       // Older documents displayed the title outside Slate. Keep their body intact.
       runtime.acceptEditorValue(value, [titleBlock(title), ...value]);
