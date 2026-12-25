@@ -495,3 +495,39 @@ test('Existing slide tables and charts are searchable by object without rewritin
     assert.deepEqual(await db.nodes.get(node.id), node);
   } finally { doc.destroy(); }
 });
+
+test('Spreadsheet searches wait for the provider, skip cancelled queries and leave default case handling intact', async () => {
+  const { findCells } = await server.ssrLoadModule('/src/editors/sheet-find.ts');
+  let stage = 2;
+  const listeners = new Set();
+  const calls = [];
+  const univerAPI = {
+    getCurrentLifecycleStage: () => stage,
+    Enum: { LifecycleStages: { Steady: 3 } },
+    addEvent(name, callback) {
+      assert.equal(name, 'LifeCycleChanged');
+      listeners.add(callback);
+      return { dispose: () => listeners.delete(callback) };
+    },
+  };
+  const handle = {
+    getRuntime: () => ({ univerAPI }),
+    createTextFinder(query, options) {
+      calls.push([query, options]);
+      return { findAll: () => [{ sheetId: 's', startRow: 6, startColumn: 0 }] };
+    },
+  };
+  const first = new AbortController();
+  const cancelled = findCells(handle, 'cam', false, first.signal);
+  first.abort();
+  assert.equal(await cancelled, null);
+  assert.equal(listeners.size, 0);
+  const current = findCells(handle, 'camera', false, new AbortController().signal);
+  assert.equal(calls.length, 0);
+  stage = 3;
+  listeners.forEach(callback => callback());
+  assert.equal((await current).total, 1);
+  assert.equal(listeners.size, 0);
+  await findCells(handle, 'Camera', true, new AbortController().signal);
+  assert.deepEqual(calls, [['camera', undefined], ['Camera', { matchCase: true }]]);
+});

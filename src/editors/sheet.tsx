@@ -7,7 +7,8 @@ import '@smartdoca/sheet/style.css';
 import { taskRows } from '../samples';
 import { isLocalAsset } from '../assets';
 import { db, initializeContent } from '../db';
-import type { AnnotationTarget, DocumentNode, EditorFindSession, SearchPart } from '../model';
+import type { AnnotationTarget, DocumentNode, SearchPart } from '../model';
+import { findCells } from './sheet-find';
 import { anchorsOf, type RuntimeProps } from './types';
 
 function columnName(index: number) {
@@ -29,26 +30,6 @@ function captureCellNote(handle: SpreadsheetEditorHandle | null, value = handle?
   const text = sheet?.cellData?.[range.startRow]?.[range.startColumn]?.v;
   const place = (sheet?.name ?? t('editor.sheet')) + ' · ' + cellAddress(range);
   return { anchor: { kind: 'sheet', value }, quote: text === undefined || text === null ? place : `${place} · ${text}` };
-}
-
-async function findCells(handle: SpreadsheetEditorHandle, query: string, matchCase: boolean): Promise<EditorFindSession | null> {
-  const finder = await handle.createTextFinder(query, { matchCase });
-  if (!finder) return null;
-  const matches = finder.findAll();
-  return {
-    total: matches.length,
-    step(direction) {
-      const range = direction === 1 ? finder.findNext() : finder.findPrevious();
-      return range ? matches.findIndex(match => match.sheetId === range.sheetId && match.startRow === range.startRow &&
-        match.startColumn === range.startColumn) + 1 : 0;
-    },
-    replace: value => {
-      if (!finder.getCurrentMatch()) finder.findNext();
-      return finder.replaceCurrent(value);
-    },
-    replaceAll: value => finder.replaceAll(value),
-    dispose: () => finder.dispose(),
-  };
 }
 
 export function sheetParts(snapshot: WorkbookSnapshot, handle?: SpreadsheetEditorHandle): SearchPart[] {
@@ -129,6 +110,7 @@ export function Surface(props: RuntimeProps) {
     if (!session || !handle) return;
     let disposed = false;
     let disposeEvents = () => {};
+    let pendingFind: AbortController | undefined;
     void session.ready.then(() => {
       if (disposed) return;
       disposeEvents = session.onLocalTransaction(() => {
@@ -150,7 +132,11 @@ export function Surface(props: RuntimeProps) {
           }, { select: true });
           return true;
         },
-        searchText: (query, matchCase) => findCells(handle, query, matchCase),
+        searchText: (query, matchCase) => {
+          pendingFind?.abort();
+          pendingFind = new AbortController();
+          return findCells(handle, query, matchCase, pendingFind.signal);
+        },
         downloads: [{
           label: 'Excel (.xlsx)',
           run: async () => {
@@ -163,7 +149,7 @@ export function Surface(props: RuntimeProps) {
     }).catch(error => {
       if (!disposed) setLoadError(error instanceof Error ? error.message : t('error.editor'));
     });
-    return () => { disposed = true; disposeEvents(); onReady(null); };
+    return () => { disposed = true; pendingFind?.abort(); disposeEvents(); onReady(null); };
   }, [session, handle, doc.title, onReady, onSave, onError]);
 
   const resourceAdapter = useMemo<ResourceAdapter>(() => ({
